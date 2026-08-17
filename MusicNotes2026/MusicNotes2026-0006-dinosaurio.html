@@ -205,10 +205,12 @@
           <h3>Edit</h3>
           <div class="cheat-row"><kbd>Ctrl/Cmd+A</kbd><span>Select the full notation timeline.</span></div>
           <div class="cheat-row"><kbd>Ctrl/Cmd+top 1-7</kbd><span>Change selected or active note/rest duration.</span></div>
+          <div class="cheat-row"><kbd>Ctrl/Cmd+Up/Down</kbd><span>Transpose selected notes chromatically with economical spelling.</span></div>
           <div class="cheat-row"><kbd>Dur + 1-7</kbd><span>On touch controls, toggle Dur, then tap a number to change selected duration.</span></div>
           <div class="cheat-row"><kbd>Backspace</kbd><span>Delete selection, or delete behind the cursor.</span></div>
           <div class="cheat-row"><kbd>Delete</kbd><span>Delete selection, or delete ahead of the cursor.</span></div>
           <div class="cheat-row"><kbd>Ctrl/Cmd+Z</kbd><span>Undo.</span></div>
+          <div class="cheat-row"><kbd>Insert</kbd><span>Toggle ripple insertion instead of writing at the current time position.</span></div>
           <div class="cheat-row"><kbd>B</kbd><span>Toggle beaming mode for beamable notes.</span></div>
         </section>
         <section class="cheat-sheet-section">
@@ -223,7 +225,8 @@
           <h3>Tonic And Key</h3>
           <div class="cheat-row"><kbd>T</kbd><span>Hold for tonic controls.</span></div>
           <div class="cheat-row"><kbd>T + A-G</kbd><span>Set tonic letter.</span></div>
-          <div class="cheat-row"><kbd>T + 1-9</kbd><span>Transpose tonic by interval.</span></div>
+          <div class="cheat-row"><kbd>T + 0-9</kbd><span>Set tonic octave.</span></div>
+          <div class="cheat-row"><kbd>T + Left/Right</kbd><span>Move tonic by one diatonic degree, carrying across octaves.</span></div>
           <div class="cheat-row"><kbd>T + Up/Down</kbd><span>Change tonic octave.</span></div>
           <div class="cheat-row"><kbd>K + 0-7</kbd><span>Insert a key signature.</span></div>
         </section>
@@ -238,6 +241,19 @@
           <div class="cheat-row"><kbd>Space</kbd><span>Play/pause while playback mode is on.</span></div>
           <div class="cheat-row"><kbd>Wheel/Drag</kbd><span>Pan or zoom the notation workspace.</span></div>
           <div class="cheat-row"><kbd>Right Click</kbd><span>Open context actions for notes, beams, staff, and symbols.</span></div>
+        </section>
+        <section class="cheat-sheet-section">
+          <h3>USB Controller</h3>
+          <div class="cheat-row"><kbd>D-pad / Left Stick</kbd><span>Use the virtual arrow controls.</span></div>
+          <div class="cheat-row"><kbd>A/B/X/Y</kbd><span>Enter scale degrees 1-4.</span></div>
+          <div class="cheat-row"><kbd>LB/RB/LT/RT</kbd><span>Enter scale degrees 5-8.</span></div>
+          <div class="cheat-row"><kbd>Start / Back</kbd><span>Enter scale degree 9 or a rest.</span></div>
+        </section>
+        <section class="cheat-sheet-section">
+          <h3>MIDI Controller</h3>
+          <div class="cheat-row"><kbd>MIDI keys</kbd><span>Spawn pitched notes or held-key chords on the selected staff and illuminate the 88-key display.</span></div>
+          <div class="cheat-row"><kbd>Playback 1</kbd><span>Hear physical MIDI note-on through note-off events.</span></div>
+          <div class="cheat-row"><kbd>Playback 2</kbd><span>Hear the created note or the complete notation chord after each added pitch.</span></div>
         </section>
       </div>
     </div>
@@ -271,11 +287,37 @@
         enabled: false,
         playing: false
       },
+      gamepad: {
+        connected: false,
+        id: "",
+        held: new Set(),
+        previous: new Set()
+      },
+      midiController: {
+        supported: typeof navigator.requestMIDIAccess === "function",
+        connected: false,
+        id: "",
+        pressed: new Set(),
+        lastKeypressTime: null,
+        lastHighlightTime: null,
+        latencyMs: null,
+        pendingHighlightNote: null
+      },
+      midiPlayback: {
+        mode: 1,
+        noticeStartedAt: 0
+      },
       staves: [
         { id: "staff-1", name: "Treble Staff", clef: "treble" },
         { id: "staff-2", name: "Bass Staff", clef: "bass" }
       ],
+      nextStaffId: 3,
       activeStaffIndex: 0,
+      staffManager: {
+        scrollY: 0,
+        rowMotion: new Map(),
+        drag: null
+      },
       modal: {
         type: null,
         staffId: null
@@ -324,6 +366,33 @@
         velocity: 0
       },
 
+      infoHud: {
+        scrollY: 0,
+        fields: {
+          cursorScreen: true,
+          cursorWorld: true,
+          selected: true,
+          cursorNote: true,
+          performance: true,
+          camera: true,
+          mode: true,
+          cursorIndex: true,
+          globalNoteCount: true,
+          midiKeypressTime: true,
+          midiHighlightTime: true,
+          midiLatency: true
+        }
+      },
+
+      commandConsole: {
+        focused: false,
+        input: "",
+        lines: ["MusicNotes console. Type help."],
+        history: [],
+        historyIndex: 0,
+        scrollY: 0
+      },
+
       tonicGuideAnimation: {
         fromY: null,
         toY: null,
@@ -338,7 +407,8 @@
         velocityX: 0,
         momentum: false,
         followX: 0,
-        followVelocityX: 0
+        followVelocityX: 0,
+        trackCursorUntil: 0
       },
 
       input: {
@@ -365,7 +435,7 @@
       },
 
       controls: {
-        noteheadDiameterScale: 1,
+        noteheadDiameterScale: 0.73,
         staffGap: 78
       },
 
@@ -387,6 +457,7 @@
         shift: false,
         selectedShift: false,
         durationEditMode: false,
+        insertMode: false,
         tonicMenuOpen: false
       },
 
@@ -396,7 +467,8 @@
         y: 0,
         noteId: null,
         target: null,
-        items: []
+        items: [],
+        submenu: null
       },
 
       hover: {
@@ -538,6 +610,8 @@
       maxTonicOctave: 9,
 
       accidentalSymbol: {
+        "triple-flat": "♭♭♭",
+        "triple-sharp": "♯♯♯",
         "double-flat": "𝄫",
         flat: "♭",
         natural: "♮",
@@ -599,6 +673,8 @@
       },
 
       accidentalOffset: {
+        "triple-flat": -3,
+        "triple-sharp": 3,
         "double-flat": -2,
         flat: -1,
         natural: 0,
@@ -607,6 +683,8 @@
       },
 
       offsetAccidental: {
+        "-3": "triple-flat",
+        3: "triple-sharp",
         "-2": "double-flat",
         "-1": "flat",
         0: "natural",
@@ -633,6 +711,8 @@
           cursorFreeX: AppState.cursorFreeX,
           cursorStaffOffset: AppState.cursorStaffOffset,
           activeStaffIndex: AppState.activeStaffIndex,
+          staves: AppState.staves.map(staff => ({ ...staff })),
+          nextStaffId: AppState.nextStaffId,
           selection: AppState.selection ? { ...AppState.selection } : null,
           noteInput: { ...AppState.noteInput }
         };
@@ -665,6 +745,10 @@
         AppState.cursorFreeX = previous.cursorFreeX ?? null;
         AppState.cursorStaffOffset = previous.cursorStaffOffset;
         AppState.activeStaffIndex = previous.activeStaffIndex ?? 0;
+        AppState.staves = previous.staves
+          ? previous.staves.map(staff => ({ ...staff }))
+          : AppState.staves;
+        AppState.nextStaffId = previous.nextStaffId ?? AppState.nextStaffId;
         AppState.selection = previous.selection ? { ...previous.selection } : null;
         AppState.noteInput = {
           ...AppState.noteInput,
@@ -706,6 +790,87 @@
         AppState.noteInput.tonicLetter = letter;
       },
 
+      addStaff({ afterIndex = AppState.staves.length - 1, sourceIndex = null } = {}) {
+        this.saveUndo();
+        const source = sourceIndex === null ? null : AppState.staves[sourceIndex];
+        const id = `staff-${AppState.nextStaffId++}`;
+        const insertIndex = Math.max(0, Math.min(AppState.staves.length, afterIndex + 1));
+        const staff = {
+          id,
+          name: source ? `${source.name} Copy` : `Staff ${AppState.nextStaffId - 1}`,
+          clef: source?.clef || "treble"
+        };
+
+        AppState.staves.splice(insertIndex, 0, staff);
+        AppState.notes.forEach(item => {
+          if ((item.staff ?? 0) >= insertIndex) item.staff = (item.staff ?? 0) + 1;
+        });
+
+        if (source) {
+          const copies = AppState.notes
+            .filter(item => (item.staff ?? 0) === sourceIndex + (sourceIndex >= insertIndex ? 1 : 0))
+            .map(item => ({ ...item, id: AppState.nextId++, staff: insertIndex }));
+          AppState.notes.push(...copies);
+        }
+
+        AppState.activeStaffIndex = insertIndex;
+        this.layout();
+        CanvasUI.notify(source ? "Staff duplicated" : "Staff added");
+      },
+
+      deleteStaff(index) {
+        if (AppState.staves.length <= 1 || !AppState.staves[index]) {
+          CanvasUI.notify("At least one staff is required");
+          return;
+        }
+
+        this.saveUndo();
+        AppState.staves.splice(index, 1);
+        AppState.notes = AppState.notes.filter(item => (item.staff ?? 0) !== index);
+        AppState.notes.forEach(item => {
+          if ((item.staff ?? 0) > index) item.staff--;
+        });
+        AppState.activeStaffIndex = Math.max(
+          0,
+          Math.min(AppState.staves.length - 1, AppState.activeStaffIndex - (AppState.activeStaffIndex >= index ? 1 : 0))
+        );
+        AppState.selection = null;
+        this.layout();
+        CanvasUI.notify("Staff deleted");
+      },
+
+      toggleStaffClef(index) {
+        const staff = AppState.staves[index];
+        if (!staff) return;
+        this.setStaffClef(index, staff.clef === "bass" ? "treble" : "bass");
+      },
+
+      setStaffClef(index, clef) {
+        const staff = AppState.staves[index];
+        if (!staff || !["treble", "bass", "middle-c"].includes(clef) || staff.clef === clef) return;
+        this.saveUndo();
+        staff.clef = clef;
+        AppState.notes.forEach(item => {
+          if ((item.staff ?? 0) === index && item.kind === "note") {
+            item.y = this.yFromPitch(item.letter, item.octave, index);
+          }
+        });
+        CanvasUI.notify(`${staff.name}: ${staff.clef} clef`);
+      },
+
+      reorderStaff(fromIndex, toIndex) {
+        if (fromIndex === toIndex || !AppState.staves[fromIndex] || !AppState.staves[toIndex]) return;
+        const oldOrder = AppState.staves.map(staff => staff.id);
+        const [staff] = AppState.staves.splice(fromIndex, 1);
+        AppState.staves.splice(toIndex, 0, staff);
+        const newIndexById = new Map(AppState.staves.map((item, index) => [item.id, index]));
+        AppState.notes.forEach(item => {
+          item.staff = newIndexById.get(oldOrder[item.staff ?? 0]) ?? 0;
+        });
+        AppState.activeStaffIndex = newIndexById.get(oldOrder[AppState.activeStaffIndex]) ?? 0;
+        this.layout();
+      },
+
       ordered() {
         return [...AppState.notes].sort((a, b) => {
           if (a.x !== b.x) return a.x - b.x;
@@ -726,10 +891,17 @@
         return AppState.staves[staff]?.clef || "treble";
       },
 
+      vexClefName(staff = AppState.activeStaffIndex ?? 0) {
+        return this.staffClef(staff) === "middle-c"
+          ? "alto"
+          : this.staffClef(staff);
+      },
+
       staffReferencePitch(staff = AppState.activeStaffIndex ?? 0) {
-        return this.staffClef(staff) === "bass"
-          ? { letter: "G", octave: 2 }
-          : { letter: "E", octave: 4 };
+        const clef = this.staffClef(staff);
+        if (clef === "bass") return { letter: "G", octave: 2 };
+        if (clef === "middle-c") return { letter: "F", octave: 3 };
+        return { letter: "E", octave: 4 };
       },
 
       yFromPitch(letter, octave, staff = AppState.activeStaffIndex ?? 0) {
@@ -986,6 +1158,15 @@
         }
 
         if (
+          !addToChord &&
+          !AppState.noteInput.insertMode &&
+          previous &&
+          AppState.cursorIndex > 0
+        ) {
+          return previous.x;
+        }
+
+        if (
           addToChord &&
           previous &&
           previous.kind !== "barline" &&
@@ -1008,6 +1189,20 @@
         }
 
         return ordered[0].x - 34;
+      },
+
+      advanceOverlayCursor(fromX) {
+        const nextX = [...new Set(
+          AppState.notes
+            .map(item => item.x)
+            .filter(x => x > fromX + 0.001)
+        )].sort((a, b) => a - b)[0];
+
+        AppState.cursorFreeX = nextX ?? (fromX + 34);
+        const ordered = this.ordered();
+        let index = 0;
+        while (index < ordered.length && ordered[index].x <= fromX + 0.001) index++;
+        AppState.cursorIndex = index;
       },
 
       createFromDegree(degree, addToChord = false) {
@@ -1083,11 +1278,71 @@
         } else {
           AppState.cursorIndex = newOrdered.findIndex(n => n.id === note.id) + 1;
         }
-        AppState.cursorFreeX = null;
+        if (!addToChord && !AppState.noteInput.insertMode) {
+          this.advanceOverlayCursor(note.x);
+        } else {
+          AppState.cursorFreeX = null;
+        }
 
         this.syncCursorToActiveNote();
         this.resetCursorBlink();
         this.snapTypingViewport(note);
+      },
+
+      pitchFromMidi(midiNote) {
+        const spellings = [
+          ["C", "natural"], ["C", "sharp"],
+          ["D", "natural"], ["D", "sharp"],
+          ["E", "natural"], ["F", "natural"],
+          ["F", "sharp"], ["G", "natural"],
+          ["G", "sharp"], ["A", "natural"],
+          ["A", "sharp"], ["B", "natural"]
+        ];
+        const [letter, accidental] = spellings[midiNote % 12];
+        return {
+          letter,
+          accidental,
+          octave: Math.floor(midiNote / 12) - 1
+        };
+      },
+
+      createFromMidi(midiNote, chordX = null) {
+        if (midiNote < 21 || midiNote > 108) return null;
+        this.saveUndo();
+        const pitch = this.pitchFromMidi(midiNote);
+        const staff = AppState.activeStaffIndex ?? 0;
+        const x = chordX ?? this.insertionX(false);
+        const note = this.create({
+          x,
+          letter: pitch.letter,
+          octave: pitch.octave,
+          staff,
+          accidental: pitch.accidental,
+          showAccidental: pitch.accidental !== "natural"
+        });
+
+        AppState.notes.push(note);
+        this.layout();
+        this.refreshAccidentalDisplay();
+        const ordered = this.ordered();
+
+        if (chordX !== null) {
+          let lastChordIndex = -1;
+          ordered.forEach((item, index) => {
+            if (item.kind === "note" && item.x === x) lastChordIndex = index;
+          });
+          AppState.cursorIndex = lastChordIndex + 1;
+        } else if (!AppState.noteInput.insertMode) {
+          this.advanceOverlayCursor(x);
+        } else {
+          AppState.cursorIndex = ordered.findIndex(item => item.id === note.id) + 1;
+          AppState.cursorFreeX = null;
+        }
+
+        this.syncCursorToActiveNote();
+        this.resetCursorBlink();
+        this.snapTypingViewport(note);
+        return note;
       },
 
       createBarline() {
@@ -1250,6 +1505,7 @@
         this.refreshAccidentalDisplay();
         this.syncCursorToActiveNote();
         this.resetCursorBlink();
+        this.trackCursorInView();
       },
 
       applyAccidentalToActiveNote(accidental = AppState.noteInput.accidental) {
@@ -1314,6 +1570,90 @@
         return true;
       },
 
+      transpositionTargets() {
+        const ordered = this.ordered();
+        const targets = new Map();
+
+        if (AppState.selection) {
+          const range = this.selectedRange();
+          if (range) {
+            ordered
+              .slice(range.start, range.end + 1)
+              .filter(item => item.kind === "note")
+              .forEach(note => targets.set(note.id, note));
+          }
+        } else {
+          const active = this.activeItem();
+          if (active?.kind === "note") {
+            this.chordOf(active).forEach(note => targets.set(note.id, note));
+          }
+        }
+
+        return [...targets.values()];
+      },
+
+      chromaticSpelling(note, direction, moveLetter) {
+        const targetMidi = this.midi(note) + direction;
+        let letter = note.letter;
+        let octave = note.octave;
+
+        if (moveLetter) {
+          const nextIndex = this.letterIndex(letter) + direction;
+          if (nextIndex > 6) octave++;
+          if (nextIndex < 0) octave--;
+          letter = this.letters[(nextIndex + this.letters.length) % this.letters.length];
+        }
+
+        const naturalMidi = (octave + 1) * 12 + this.midiBase[letter];
+        const offset = targetMidi - naturalMidi;
+        return {
+          letter,
+          octave,
+          offset,
+          accidental: this.offsetAccidental[offset]
+        };
+      },
+
+      transposeSelectionChromatically(direction) {
+        if (direction !== 1 && direction !== -1) return false;
+        const notes = this.transpositionTargets();
+        if (!notes.length) return false;
+
+        const keepLetter = notes.map(note =>
+          this.chromaticSpelling(note, direction, false)
+        );
+        const moveLetter = notes.map(note =>
+          this.chromaticSpelling(note, direction, true)
+        );
+        const score = spellings => Math.max(
+          ...spellings.map(spelling => Math.abs(spelling.offset))
+        );
+        const useMovedLetters =
+          moveLetter.every(spelling => spelling.accidental) &&
+          score(moveLetter) < score(keepLetter);
+        const chosen = useMovedLetters ? moveLetter : keepLetter;
+
+        if (!chosen.every(spelling => spelling.accidental)) return false;
+
+        this.saveUndo();
+        notes.forEach((note, index) => {
+          const spelling = chosen[index];
+          note.letter = spelling.letter;
+          note.octave = spelling.octave;
+          note.accidental = spelling.accidental;
+          note.showAccidental = true;
+          note.y = this.yFromPitch(note.letter, note.octave, note.staff ?? 0);
+        });
+        this.layout();
+        this.refreshAccidentalDisplay();
+        this.syncCursorToActiveNote();
+        this.resetCursorBlink();
+        CanvasUI.notify(
+          `${direction > 0 ? "Raised" : "Lowered"} ${notes.length === 1 ? "note" : `${notes.length} notes`} a half step`
+        );
+        return true;
+      },
+
       clearSelection() {
         AppState.selection = null;
       },
@@ -1363,6 +1703,7 @@
         this.refreshAccidentalDisplay();
         this.syncCursorToActiveNote();
         this.resetCursorBlink();
+        this.trackCursorInView();
         return true;
       },
 
@@ -1735,7 +2076,8 @@
         if (nextStaff === AppState.activeStaffIndex) return;
 
         AppState.activeStaffIndex = nextStaff;
-        AppState.cursorFreeX = AppState.cursorFreeX ?? this.insertionX(false);
+        const active = this.activeItem();
+        AppState.cursorFreeX = AppState.cursorFreeX ?? active?.x ?? this.insertionX(false);
         this.clearSelection();
         this.resetCursorBlink();
       },
@@ -2015,6 +2357,13 @@
         AppState.cursorBlinkStart = performance.now();
       },
 
+      trackCursorInView(durationMs = 900) {
+        AppState.camera.trackCursorUntil = Math.max(
+          AppState.camera.trackCursorUntil,
+          performance.now() + durationMs
+        );
+      },
+
       scrollToNote(note) {
         const sx = this.displayScreenCenterX(note);
         const rightLimit = canvas.width * 0.90;
@@ -2131,7 +2480,7 @@
                   label: staff.name,
                   submenu: [
                     { id: `staff-visible-${staff.id}`, label: "Visible", disabled: true },
-                    { id: `staff-clef-${staff.id}`, label: `${staff.clef === "bass" ? "Bass" : "Treble"} Clef`, disabled: true },
+                    { id: `staff-clef-${staff.id}`, label: `${staff.clef === "bass" ? "Bass" : staff.clef === "middle-c" ? "Middle C" : "Treble"} Clef`, disabled: true },
                     { id: `staff-rename-${staff.id}`, label: "Renameâ€¦", action: () => this.openRenameModal(staff.id) }
                   ]
                 }))
@@ -2372,6 +2721,10 @@
 
         const tonicButtons = this.tonicControlButtons();
         const utilityButtons = this.utilityButtons(tonicButtons);
+        const staffManagerButtons = this.staffManagerButtons(tonicButtons);
+        const infoHudButtons = this.infoHudButtons(tonicButtons, utilityButtons);
+        const consoleButtons = this.commandConsoleButtons(tonicButtons);
+        const midiPlaybackButtons = this.midiPlaybackButtons();
 
         this.visibleButtons = [
           ...this.menuBarButtons(),
@@ -2379,6 +2732,10 @@
           ...utilityButtons,
           ...this.controlSliders(utilityButtons),
           ...tonicButtons,
+          ...staffManagerButtons,
+          ...infoHudButtons,
+          ...consoleButtons,
+          ...midiPlaybackButtons,
           ...this.keypadButtons()
         ];
 
@@ -2421,8 +2778,129 @@
           make("duration-edit", "Dur", 1, () => {
             AppState.noteInput.durationEditMode = !AppState.noteInput.durationEditMode;
           }),
-          make("cheat-sheet", "Cheat", 2, () => this.openCheatSheet())
+          make("cheat-sheet", "Cheat", 2, () => this.openCheatSheet()),
+          make("insert-mode", "Insert", 3, () => {
+            AppState.noteInput.insertMode = !AppState.noteInput.insertMode;
+            this.notify(AppState.noteInput.insertMode ? "Insert mode on" : "Insert mode off");
+          })
         ];
+      },
+
+      infoHudButtons(tonicButtons, utilityButtons) {
+        const tonic = tonicButtons.find(button => button.id === "tonic-letter");
+        const cheat = utilityButtons.find(button => button.id === "cheat-sheet");
+        if (!tonic || !cheat) return [];
+
+        const x = cheat.x + cheat.w + 10;
+        const y = tonic.y + tonic.h + 10;
+        const right = Layout.keypad.x - 10;
+        const bottom = Layout.inputPanel.y + Layout.inputPanel.h - 18;
+        return [{
+          type: "infoHudPanel",
+          id: "info-hud",
+          x,
+          y,
+          w: Math.max(118, right - x),
+          h: Math.max(72, bottom - y)
+        }];
+      },
+
+      commandConsoleButtons(tonicButtons) {
+        const staffBounds = this.staffManagerBounds(tonicButtons);
+        if (!staffBounds) return [];
+        const right = staffBounds.x - 10;
+        const available = Math.max(150, right - Layout.sidePanel.x);
+        const w = Math.min(260, available);
+        return [{
+          type: "commandConsolePanel",
+          id: "command-console",
+          x: right - w,
+          y: staffBounds.y,
+          w,
+          h: staffBounds.h,
+          action: () => {
+            AppState.commandConsole.focused = true;
+            canvas.focus?.();
+          }
+        }];
+      },
+
+      midiPlaybackButtons() {
+        const pianoY = Math.max(CanvasUI.menuBarHeight + 42, Layout.inputPanel.y - 96);
+        return [{
+          type: "midiPlaybackToggle",
+          id: "midi-playback-toggle",
+          x: canvas.width - 122,
+          y: pianoY + 4,
+          w: 94,
+          h: 11,
+          action: () => Input.setMidiPlaybackMode(
+            AppState.midiPlayback.mode === 1 ? 2 : 1
+          )
+        }];
+      },
+
+      consoleWrite(text) {
+        AppState.commandConsole.lines.push(String(text));
+        if (AppState.commandConsole.lines.length > 120) {
+          AppState.commandConsole.lines.splice(0, AppState.commandConsole.lines.length - 120);
+        }
+        AppState.commandConsole.scrollY = Number.POSITIVE_INFINITY;
+      },
+
+      executeConsoleCommand(commandText) {
+        const command = commandText.trim();
+        if (!command) return;
+        this.consoleWrite(`> ${command}`);
+        const args = command.split(/\s+/);
+        const root = args[0].toLowerCase();
+
+        if (root === "help") {
+          this.consoleWrite("help | clear | status | staff list/add/delete/duplicate/clef | tonic | insert");
+        } else if (root === "clear") {
+          AppState.commandConsole.lines = [];
+          AppState.commandConsole.scrollY = 0;
+        } else if (root === "status") {
+          this.consoleWrite(`${AppState.notes.filter(item => item.kind === "note").length} notes, ${AppState.staves.length} staves, ${AppState.noteInput.insertMode ? "insert" : "overlay"} mode`);
+        } else if (root === "insert") {
+          const value = (args[1] || "toggle").toLowerCase();
+          AppState.noteInput.insertMode = value === "on"
+            ? true
+            : value === "off"
+              ? false
+              : !AppState.noteInput.insertMode;
+          this.consoleWrite(`insert ${AppState.noteInput.insertMode ? "on" : "off"}`);
+        } else if (root === "tonic") {
+          const match = (args[1] || "").match(/^([A-Ga-g])(-?\d)$/);
+          if (!match) {
+            this.consoleWrite("usage: tonic C4");
+          } else {
+            Notes.changeTonicLetter(match[1].toUpperCase());
+            Notes.changeTonicOctave(Number(match[2]));
+            this.consoleWrite(`tonic ${AppState.noteInput.tonicLetter}${AppState.noteInput.tonicOctave}`);
+          }
+        } else if (root === "staff") {
+          const action = (args[1] || "list").toLowerCase();
+          const index = Number(args[2]) - 1;
+          if (action === "list") {
+            AppState.staves.forEach((staff, i) => this.consoleWrite(`${i + 1}: ${staff.name} (${staff.clef})`));
+          } else if (action === "add") {
+            Notes.addStaff();
+            this.consoleWrite("staff added");
+          } else if (action === "delete" && Number.isInteger(index)) {
+            Notes.deleteStaff(index);
+          } else if (action === "duplicate" && Number.isInteger(index)) {
+            Notes.addStaff({ afterIndex: index, sourceIndex: index });
+          } else if (action === "clef" && Number.isInteger(index)) {
+            const clef = (args[3] || "").toLowerCase();
+            const normalized = clef === "middle" || clef === "alto" ? "middle-c" : clef;
+            Notes.setStaffClef(index, normalized);
+          } else {
+            this.consoleWrite("usage: staff list|add|delete N|duplicate N|clef N treble|bass|middle-c");
+          }
+        } else {
+          this.consoleWrite(`unknown command: ${root}`);
+        }
       },
 
       controlSliders(utilityButtons) {
@@ -2432,25 +2910,13 @@
         return [
           {
             type: "controlSlider",
-            id: "noteheadDiameterScale",
-            label: "Notehead",
-            min: 0.65,
-            max: 1.55,
-            valuePath: ["controls", "noteheadDiameterScale"],
-            x: keyButton.x,
-            y: keyButton.y + keyButton.h + 12,
-            w: keyButton.w,
-            h: 46
-          },
-          {
-            type: "controlSlider",
             id: "staffGap",
             label: "Staff Gap",
             min: 48,
             max: 128,
             valuePath: ["controls", "staffGap"],
             x: keyButton.x,
-            y: keyButton.y + keyButton.h + 62,
+            y: keyButton.y + keyButton.h + 12,
             w: keyButton.w,
             h: 46
           }
@@ -2566,6 +3032,86 @@
         ];
       },
 
+      staffManagerBounds(tonicButtons = this.tonicControlButtons()) {
+        const tonic = tonicButtons.find(button => button.id === "tonic-letter");
+        if (!tonic) return null;
+        return {
+          x: tonic.x,
+          y: Layout.keypad.y,
+          w: tonic.w * 2,
+          h: Math.max(76, tonic.y - Layout.keypad.y - 10)
+        };
+      },
+
+      clampStaffManagerScroll(bounds) {
+        const rowH = 38;
+        const headerH = 27;
+        const footerH = 30;
+        const contentH = AppState.staves.length * rowH;
+        const viewportH = Math.max(1, bounds.h - headerH - footerH);
+        const minScroll = Math.min(0, viewportH - contentH);
+        AppState.staffManager.scrollY = Math.max(
+          minScroll,
+          Math.min(0, AppState.staffManager.scrollY)
+        );
+      },
+
+      staffManagerButtons(tonicButtons) {
+        const bounds = this.staffManagerBounds(tonicButtons);
+        if (!bounds) return [];
+        this.clampStaffManagerScroll(bounds);
+
+        const rowH = 38;
+        const headerH = 27;
+        const footerH = 30;
+        const viewport = {
+          x: bounds.x + 4,
+          y: bounds.y + headerH,
+          w: bounds.w - 8,
+          h: Math.max(1, bounds.h - headerH - footerH)
+        };
+        const out = [{
+          type: "staffManagerPanel",
+          id: "staff-manager-panel",
+          ...bounds,
+          viewport
+        }];
+
+        AppState.staves.forEach((staff, index) => {
+          const motion = AppState.staffManager.rowMotion.get(staff.id);
+          const naturalY = viewport.y + index * rowH + AppState.staffManager.scrollY;
+          out.push({
+            type: "staffManagerItem",
+            id: `staff-manager-${staff.id}`,
+            staff,
+            staffIndex: index,
+            x: viewport.x,
+            y: motion?.y ?? naturalY,
+            naturalY,
+            w: viewport.w,
+            h: rowH - 3,
+            viewport,
+            action: () => {
+              AppState.activeStaffIndex = index;
+              Notes.resetCursorBlink();
+            }
+          });
+        });
+
+        out.push({
+          type: "staffManagerAdd",
+          id: "staff-manager-add",
+          label: "+",
+          x: bounds.x + bounds.w - 27,
+          y: bounds.y + bounds.h - 27,
+          w: 23,
+          h: 23,
+          action: () => Notes.addStaff()
+        });
+
+        return out;
+      },
+
 
 
 
@@ -2666,10 +3212,7 @@
               }
 
               if (Input.tonicModifierHeld) {
-                Notes.transposeTonicByInterval(
-                  degreeValue,
-                  AppState.minusActive
-                );
+                Notes.changeTonicOctave(degreeValue);
                 return;
               }
 
@@ -2841,6 +3384,11 @@
           if (b.type === "pickerPanel") continue;
 
           if (
+            b.type === "staffManagerItem" &&
+            (y < b.viewport.y || y > b.viewport.y + b.viewport.h)
+          ) continue;
+
+          if (
             x >= b.x &&
             x <= b.x + b.w &&
             y >= b.y &&
@@ -2858,6 +3406,31 @@
 
         const itemH = 26;
         const w = 176;
+        const submenu = AppState.canvasMenu.submenu;
+
+        if (submenu) {
+          const submenuH = submenu.items.length * itemH + 8;
+          if (
+            x >= submenu.x && x <= submenu.x + w &&
+            y >= submenu.y && y <= submenu.y + submenuH
+          ) {
+            const submenuIndex = Math.floor((y - submenu.y - 4) / itemH);
+            const submenuItem = submenu.items[submenuIndex];
+            if (submenuItem) {
+              return {
+                type: "contextMenuItem",
+                id: submenuItem.id,
+                label: submenuItem.label,
+                action: submenuItem.action,
+                x: submenu.x,
+                y: submenu.y + 4 + submenuIndex * itemH,
+                w,
+                h: itemH
+              };
+            }
+          }
+        }
+
         const h = AppState.canvasMenu.items.length * itemH + 8;
         const menuX = AppState.canvasMenu.x;
         const menuY = AppState.canvasMenu.y;
@@ -2878,6 +3451,7 @@
           id: item.id,
           label: item.label,
           action: item.action,
+          keepMenuOpen: item.keepMenuOpen,
           x: menuX,
           y: menuY + 4 + index * itemH,
           w,
@@ -2926,8 +3500,11 @@
         }
 
         if (b.type === "contextMenuItem") {
-          AppState.canvasMenu.visible = false;
           if (b.action) b.action();
+          if (!b.keepMenuOpen) {
+            AppState.canvasMenu.visible = false;
+            AppState.canvasMenu.submenu = null;
+          }
           return;
         }
 
@@ -2987,6 +3564,276 @@
       keySignatureAccidental: "sharp",
       beamModifierHeld: false,
       activeBeamGroupId: null,
+      midiAccess: null,
+      midiChordX: null,
+      midiCursorAfterChord: null,
+      audioContext: null,
+      midiVoices: new Map(),
+      midiMode2Timer: null,
+      gamepadDegreeKeys: new Set(),
+      gamepadUiIds: new Set(),
+
+      gamepadBindings: {
+        a: { type: "degree", value: 1 },
+        b: { type: "degree", value: 2 },
+        x: { type: "degree", value: 3 },
+        y: { type: "degree", value: 4 },
+        lb: { type: "degree", value: 5 },
+        rb: { type: "degree", value: 6 },
+        lt: { type: "degree", value: 7 },
+        rt: { type: "degree", value: 8 },
+        start: { type: "degree", value: 9 },
+        back: { type: "rest" },
+        up: { type: "button", id: "up" },
+        down: { type: "button", id: "down" },
+        left: { type: "button", id: "left" },
+        right: { type: "button", id: "right" }
+      },
+
+      ensureAudioContext() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!this.audioContext) this.audioContext = new AudioContextClass();
+        if (this.audioContext.state === "suspended") {
+          this.audioContext.resume().catch(() => {});
+        }
+        return this.audioContext;
+      },
+
+      startMidiVoice(key, midiNote, volume = 0.12) {
+        this.stopMidiVoice(key, 0.015);
+        const audio = this.ensureAudioContext();
+        if (!audio) return;
+        const now = audio.currentTime;
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+        oscillator.type = "triangle";
+        oscillator.frequency.setValueAtTime(
+          440 * Math.pow(2, (midiNote - 69) / 12),
+          now
+        );
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, volume), now + 0.018);
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+        oscillator.start(now);
+        this.midiVoices.set(key, { oscillator, gain });
+      },
+
+      stopMidiVoice(key, releaseSeconds = 0.055) {
+        const voice = this.midiVoices.get(key);
+        if (!voice || !this.audioContext) return;
+        const now = this.audioContext.currentTime;
+        voice.gain.gain.cancelScheduledValues(now);
+        voice.gain.gain.setValueAtTime(
+          Math.max(0.0001, voice.gain.gain.value),
+          now
+        );
+        voice.gain.gain.exponentialRampToValueAtTime(0.0001, now + releaseSeconds);
+        try {
+          voice.oscillator.stop(now + releaseSeconds + 0.02);
+        } catch (error) {}
+        this.midiVoices.delete(key);
+      },
+
+      stopMidiVoices(prefix = "") {
+        [...this.midiVoices.keys()]
+          .filter(key => key.startsWith(prefix))
+          .forEach(key => this.stopMidiVoice(key));
+      },
+
+      previewCreatedChord(note) {
+        clearTimeout(this.midiMode2Timer);
+        this.stopMidiVoices("preview:");
+        const chord = AppState.notes.filter(item =>
+          item.kind === "note" &&
+          item.x === note.x &&
+          (item.staff ?? 0) === (note.staff ?? 0)
+        );
+        const volume = Math.min(0.13, 0.18 / Math.sqrt(Math.max(1, chord.length)));
+        chord.forEach(item => {
+          const midiNote = Notes.midi(item);
+          this.startMidiVoice(`preview:${midiNote}`, midiNote, volume);
+        });
+        this.midiMode2Timer = setTimeout(() => {
+          this.stopMidiVoices("preview:");
+        }, 720);
+      },
+
+      setMidiPlaybackMode(mode) {
+        const nextMode = mode === 2 ? 2 : 1;
+        if (AppState.midiPlayback.mode === nextMode) return;
+        AppState.midiPlayback.mode = nextMode;
+        AppState.midiPlayback.noticeStartedAt = performance.now();
+        this.ensureAudioContext();
+        clearTimeout(this.midiMode2Timer);
+        this.stopMidiVoices();
+      },
+
+      async initMidi() {
+        if (typeof navigator.requestMIDIAccess !== "function") {
+          AppState.midiController.supported = false;
+          return;
+        }
+
+        try {
+          this.midiAccess = await navigator.requestMIDIAccess();
+          this.refreshMidiInputs();
+          this.midiAccess.onstatechange = () => this.refreshMidiInputs();
+        } catch (error) {
+          AppState.midiController.supported = false;
+          CanvasUI.notify("MIDI access unavailable");
+        }
+      },
+
+      refreshMidiInputs() {
+        if (!this.midiAccess) return;
+        const inputs = [...this.midiAccess.inputs.values()];
+        const connected = inputs.filter(input => input.state === "connected");
+
+        inputs.forEach(input => {
+          input.onmidimessage = event => this.handleMidiMessage(event);
+        });
+
+        const wasConnected = AppState.midiController.connected;
+        AppState.midiController.connected = connected.length > 0;
+        AppState.midiController.id = connected
+          .map(input => input.name || input.manufacturer || "MIDI controller")
+          .join(", ");
+
+        if (!connected.length) {
+          AppState.midiController.pressed.clear();
+          this.midiChordX = null;
+          this.midiCursorAfterChord = null;
+          this.stopMidiVoices("input:");
+        }
+        if (!wasConnected && connected.length) CanvasUI.notify("MIDI controller connected");
+        if (wasConnected && !connected.length) CanvasUI.notify("MIDI controller disconnected");
+      },
+
+      handleMidiMessage(event) {
+        const [statusByte = 0, note = 0, velocity = 0] = event.data || [];
+        const command = statusByte & 0xf0;
+        if (note < 21 || note > 108) return;
+
+        if (command === 0x90 && velocity > 0) {
+          if (AppState.midiController.pressed.has(note)) return;
+          const receivedAt = performance.now();
+          const eventTime = Number.isFinite(event.timeStamp) &&
+            Math.abs(event.timeStamp - receivedAt) < 60000
+            ? event.timeStamp
+            : receivedAt;
+          AppState.midiController.lastKeypressTime = eventTime;
+          AppState.midiController.pendingHighlightNote = note;
+          const startsChord = AppState.midiController.pressed.size === 0;
+          const created = Notes.createFromMidi(
+            note,
+            startsChord ? null : this.midiChordX
+          );
+          if (created && startsChord) {
+            this.midiChordX = created.x;
+            this.midiCursorAfterChord = AppState.cursorFreeX;
+          } else if (created && this.midiCursorAfterChord !== null) {
+            AppState.cursorFreeX = this.midiCursorAfterChord;
+          }
+          if (AppState.midiPlayback.mode === 1) {
+            this.startMidiVoice(`input:${note}`, note);
+          } else if (created) {
+            this.previewCreatedChord(created);
+          }
+          AppState.midiController.pressed.add(note);
+        } else if (command === 0x80 || (command === 0x90 && velocity === 0)) {
+          if (AppState.midiPlayback.mode === 1) {
+            this.stopMidiVoice(`input:${note}`);
+          }
+          AppState.midiController.pressed.delete(note);
+          if (AppState.midiController.pressed.size === 0) {
+            this.midiChordX = null;
+            this.midiCursorAfterChord = null;
+          }
+        }
+      },
+
+      gamepadTokens(gamepad) {
+        const held = new Set();
+        const buttonNames = {
+          0: "a", 1: "b", 2: "x", 3: "y",
+          4: "lb", 5: "rb", 6: "lt", 7: "rt",
+          8: "back", 9: "start",
+          12: "up", 13: "down", 14: "left", 15: "right"
+        };
+
+        Object.entries(buttonNames).forEach(([index, name]) => {
+          const button = gamepad.buttons[Number(index)];
+          if (button?.pressed || (button?.value ?? 0) > 0.55) held.add(name);
+        });
+
+        const axisX = gamepad.axes[0] ?? 0;
+        const axisY = gamepad.axes[1] ?? 0;
+        if (axisX < -0.55) held.add("left");
+        if (axisX > 0.55) held.add("right");
+        if (axisY < -0.55) held.add("up");
+        if (axisY > 0.55) held.add("down");
+        return held;
+      },
+
+      activateGamepadToken(token) {
+        const binding = this.gamepadBindings[token];
+        if (!binding) return;
+
+        if (binding.type === "rest") {
+          Notes.createRest();
+          return;
+        }
+
+        const virtualButton = CanvasUI.visibleButtons.find(button =>
+          binding.type === "degree"
+            ? button.type === "degree" && button.value === binding.value
+            : button.id === binding.id
+        );
+        if (virtualButton) CanvasUI.activate(virtualButton);
+      },
+
+      updateGamepad() {
+        const gamepads = typeof navigator.getGamepads === "function"
+          ? Array.from(navigator.getGamepads()).filter(Boolean)
+          : [];
+        const gamepad = gamepads[0];
+
+        if (!gamepad) {
+          AppState.gamepad.connected = false;
+          AppState.gamepad.id = "";
+          AppState.gamepad.held.clear();
+          AppState.gamepad.previous.clear();
+          this.gamepadDegreeKeys.clear();
+          this.gamepadUiIds.clear();
+          return;
+        }
+
+        AppState.gamepad.connected = true;
+        AppState.gamepad.id = gamepad.id || "USB game controller";
+        const held = this.gamepadTokens(gamepad);
+        const previous = AppState.gamepad.previous;
+
+        for (const token of held) {
+          if (!previous.has(token)) this.activateGamepadToken(token);
+        }
+
+        AppState.gamepad.held = held;
+        AppState.gamepad.previous = new Set(held);
+        this.gamepadDegreeKeys = new Set(
+          [...held]
+            .map(token => this.gamepadBindings[token])
+            .filter(binding => binding?.type === "degree")
+            .map(binding => binding.value)
+        );
+        this.gamepadUiIds = new Set(
+          [...held]
+            .map(token => this.gamepadBindings[token])
+            .filter(binding => binding?.type === "button")
+            .map(binding => binding.id)
+        );
+      },
 
       screenToWorldX(sx) {
         return sx / AppState.camera.zoom + AppState.camera.x;
@@ -3100,6 +3947,21 @@
         const beam = this.beamAtPoint(p);
         if (beam) return { type: "beam", groupId: beam.groupId };
 
+        for (let staffIndex = 0; staffIndex < AppState.staves.length; staffIndex++) {
+          if (
+            p.sx >= 20 &&
+            p.sx <= 105 &&
+            p.sy >= Layout.lineY(0, staffIndex) - 42 &&
+            p.sy <= Layout.lineY(4, staffIndex) + 42
+          ) {
+            return {
+              type: "clef",
+              staff: AppState.staves[staffIndex],
+              staffIndex
+            };
+          }
+        }
+
         for (const item of Notes.ordered()) {
           const sx = Notes.displayScreenCenterX(item);
           const sy = item.kind === "keysig" || item.kind === "barline"
@@ -3151,6 +4013,8 @@
             { id: `select-${target.type}`, label: `Select ${target.type === "rest" ? "Rest" : "Barline"}`, action: selectItem },
             { id: `delete-${target.type}`, label: "Delete", action: () => { Notes.selectItem(target.item); Notes.deleteBehindCursor(); } }
           );
+        } else if (target.type === "clef") {
+          items.push(...this.staffContextItems(target.staffIndex));
         } else if (target.type === "staff") {
           items.push(
             { id: "rename-staff", label: "Rename Staff", action: () => CanvasUI.openRenameModal(target.staff.id) },
@@ -3175,6 +4039,150 @@
         AppState.canvasMenu.y = Math.min(canvas.height - 140, Math.max(CanvasUI.menuBarHeight + 8, p.sy));
         AppState.canvasMenu.target = target;
         AppState.canvasMenu.items = this.contextItemsForTarget(target, p);
+        AppState.canvasMenu.submenu = null;
+        if (target.type === "clef") {
+          this.openStaffClefMenu(target.staffIndex);
+        }
+      },
+
+      openInfoHudContextMenu(p) {
+        const labels = {
+          cursorScreen: "Cursor screen",
+          cursorWorld: "Cursor world",
+          selected: "Selected",
+          cursorNote: "Cursor note",
+          performance: "Duration / FPS",
+          camera: "Camera",
+          mode: "Mode",
+          cursorIndex: "Cursor index",
+          globalNoteCount: "Global note count",
+          midiKeypressTime: "MIDI keypress time",
+          midiHighlightTime: "MIDI highlight time",
+          midiLatency: "MIDI latency"
+        };
+        const fields = AppState.infoHud.fields;
+        const items = Object.keys(labels).map(key => ({
+          id: `hud-field-${key}`,
+          label: `${fields[key] ? "[x]" : "[ ]"} ${labels[key]}`,
+          action: () => { fields[key] = !fields[key]; }
+        }));
+        AppState.canvasMenu.visible = true;
+        AppState.canvasMenu.x = Math.min(canvas.width - 184, Math.max(8, p.sx));
+        AppState.canvasMenu.y = Math.min(
+          canvas.height - items.length * 26 - 16,
+          Math.max(CanvasUI.menuBarHeight + 8, p.sy)
+        );
+        AppState.canvasMenu.target = { type: "info-hud" };
+        AppState.canvasMenu.items = items;
+        AppState.canvasMenu.submenu = null;
+      },
+
+      openPointerContextMenu(p) {
+        const hit = CanvasUI.hit(p.sx, p.sy);
+        if (hit?.type === "staffManagerItem") {
+          this.openStaffContextMenu(hit, p);
+        } else if (hit?.type === "infoHudPanel") {
+          this.openInfoHudContextMenu(p);
+        } else {
+          this.openContextMenu(p);
+        }
+      },
+
+      staffContextItems(index) {
+        return [
+          { id: "delete-staff", label: "Delete", action: () => Notes.deleteStaff(index) },
+          { id: "duplicate-staff", label: "Duplicate", action: () => Notes.addStaff({ afterIndex: index, sourceIndex: index }) },
+          {
+            id: "clef-select",
+            label: "Clef",
+            keepMenuOpen: true,
+            action: () => this.openStaffClefMenu(index)
+          }
+        ];
+      },
+
+      openStaffContextMenu(item, p) {
+        const index = AppState.staves.findIndex(staff => staff.id === item.staff.id);
+        if (index < 0) return;
+        AppState.canvasMenu.visible = true;
+        AppState.canvasMenu.x = Math.min(canvas.width - 184, Math.max(8, p.sx));
+        AppState.canvasMenu.y = Math.min(canvas.height - 96, Math.max(CanvasUI.menuBarHeight + 8, p.sy));
+        AppState.canvasMenu.target = { type: "staff-manager", staff: item.staff, staffIndex: index };
+        AppState.canvasMenu.items = this.staffContextItems(index);
+        AppState.canvasMenu.submenu = null;
+        this.openStaffClefMenu(index);
+      },
+
+      openStaffClefMenu(index) {
+        const staff = AppState.staves[index];
+        if (!staff) return;
+        const submenuWidth = 176;
+        const rightX = AppState.canvasMenu.x + submenuWidth - 4;
+        const submenuX = rightX + submenuWidth <= canvas.width - 8
+          ? rightX
+          : Math.max(8, AppState.canvasMenu.x - submenuWidth + 4);
+        AppState.canvasMenu.submenu = {
+          x: submenuX,
+          y: AppState.canvasMenu.y + 4 + 2 * 26,
+          items: [
+            { id: "clef-treble", label: `${staff.clef === "treble" ? "* " : ""}Treble`, action: () => Notes.setStaffClef(index, "treble") },
+            { id: "clef-bass", label: `${staff.clef === "bass" ? "* " : ""}Bass`, action: () => Notes.setStaffClef(index, "bass") },
+            { id: "clef-middle-c", label: `${staff.clef === "middle-c" ? "* " : ""}Middle C`, action: () => Notes.setStaffClef(index, "middle-c") }
+          ]
+        };
+      },
+
+      updateStaffManagerAnimation(dt = 16) {
+        const bounds = CanvasUI.staffManagerBounds();
+        if (!bounds) return;
+        CanvasUI.clampStaffManagerScroll(bounds);
+        const rowH = 38;
+        const viewportY = bounds.y + 27;
+        const seconds = Math.min(0.04, Math.max(0.001, dt / 1000));
+        const drag = AppState.staffManager.drag;
+        const liveIds = new Set(AppState.staves.map(staff => staff.id));
+
+        for (const id of AppState.staffManager.rowMotion.keys()) {
+          if (!liveIds.has(id)) AppState.staffManager.rowMotion.delete(id);
+        }
+
+        AppState.staves.forEach((staff, index) => {
+          const naturalY = viewportY + index * rowH + AppState.staffManager.scrollY;
+          let motion = AppState.staffManager.rowMotion.get(staff.id);
+          if (!motion) {
+            motion = { y: naturalY, velocity: 0 };
+            AppState.staffManager.rowMotion.set(staff.id, motion);
+          }
+
+          if (drag?.staffId === staff.id) {
+            motion.y = drag.pointerY - drag.grabOffsetY;
+            motion.velocity = drag.pointerVelocityY || 0;
+            return;
+          }
+
+          let targetY = naturalY;
+          let proximity = 0;
+          if (drag) {
+            const centerY = naturalY + rowH / 2;
+            const distance = Math.abs(centerY - drag.pointerY);
+            const radius = rowH * 2.6;
+            const normalized = Math.min(1, distance / radius);
+            proximity = 1 - normalized * normalized;
+            const direction = centerY < drag.pointerY ? -1 : 1;
+            targetY += direction * proximity * rowH * 0.24;
+          }
+
+          const stiffness = 22 + proximity * 34;
+          const damping = 10 + proximity * 5;
+          motion.velocity += (targetY - motion.y) * stiffness * seconds;
+          motion.velocity *= Math.exp(-damping * seconds);
+          motion.y += motion.velocity * seconds;
+
+          if (!drag && Math.abs(targetY - motion.y) < 0.05 && Math.abs(motion.velocity) < 0.05) {
+            motion.y = targetY;
+            motion.velocity = 0;
+          }
+        });
       },
 
       pickerAtPoint(p) {
@@ -3341,6 +4349,7 @@
         if (hit.id === "virtual-k") return "Open the key signature picker.";
         if (hit.id === "duration-edit") return "Toggle duration edit mode; then tap 1-7 to change selected note or rest duration.";
         if (hit.id === "cheat-sheet") return "Open the keyboard control cheat sheet.";
+        if (hit.id === "insert-mode") return "Toggle ripple insertion at the cursor.";
         if (hit.id === "delete") return "Delete the active note, rest, or barline.";
         if (hit.id === "shift") return "Toggle chord/selection shift behavior.";
         if (hit.id === "left" || hit.id === "right") return "Move the cursor left or right.";
@@ -3390,13 +4399,25 @@
       },
 
       bind() {
+        this.initMidi();
+        window.addEventListener("gamepadconnected", e => {
+          AppState.gamepad.connected = true;
+          AppState.gamepad.id = e.gamepad?.id || "USB game controller";
+          CanvasUI.notify("USB controller connected");
+        });
+        window.addEventListener("gamepaddisconnected", () => {
+          AppState.gamepad.connected = false;
+          AppState.gamepad.held.clear();
+          AppState.gamepad.previous.clear();
+          CanvasUI.notify("USB controller disconnected");
+        });
         canvas.addEventListener("pointerdown", e => this.down(e));
         canvas.addEventListener("pointermove", e => this.move(e));
         canvas.addEventListener("pointerup", e => this.up(e));
         canvas.addEventListener("pointercancel", e => this.cancel(e));
         canvas.addEventListener("contextmenu", e => {
           e.preventDefault();
-          this.openContextMenu(this.pointer(e));
+          this.openPointerContextMenu(this.pointer(e));
         });
         canvas.addEventListener("pointerleave", () => this.clearHover());
         canvas.addEventListener("wheel", e => this.wheel(e), { passive: false });
@@ -3440,6 +4461,53 @@
         CanvasUI.notify(`Import ${kind}: ${name}`);
       },
 
+      handleConsoleKeydown(e) {
+        const terminal = AppState.commandConsole;
+
+        if (e.code === "Escape") {
+          e.preventDefault();
+          terminal.focused = false;
+          return true;
+        }
+
+        if (e.code === "Enter" || e.code === "NumpadEnter") {
+          e.preventDefault();
+          const command = terminal.input;
+          if (command.trim()) {
+            terminal.history.push(command);
+            terminal.historyIndex = terminal.history.length;
+            CanvasUI.executeConsoleCommand(command);
+          }
+          terminal.input = "";
+          return true;
+        }
+
+        if (e.code === "Backspace") {
+          e.preventDefault();
+          terminal.input = terminal.input.slice(0, -1);
+          return true;
+        }
+
+        if (e.code === "ArrowUp" || e.code === "ArrowDown") {
+          e.preventDefault();
+          if (!terminal.history.length) return true;
+          terminal.historyIndex += e.code === "ArrowUp" ? -1 : 1;
+          terminal.historyIndex = Math.max(0, Math.min(terminal.history.length, terminal.historyIndex));
+          terminal.input = terminal.historyIndex < terminal.history.length
+            ? terminal.history[terminal.historyIndex]
+            : "";
+          return true;
+        }
+
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key?.length === 1) {
+          e.preventDefault();
+          terminal.input += e.key;
+          return true;
+        }
+
+        return false;
+      },
+
       keydown(e) {
         if (e.target === renameInput) return;
 
@@ -3448,6 +4516,10 @@
             e.preventDefault();
             CanvasUI.closeCheatSheet();
           }
+          return;
+        }
+
+        if (AppState.commandConsole.focused && this.handleConsoleKeydown(e)) {
           return;
         }
 
@@ -3493,6 +4565,15 @@
             return;
           }
 
+          if (e.code === "ArrowUp" || e.code === "ArrowDown") {
+            if (!e.repeat) {
+              Notes.transposeSelectionChromatically(
+                e.code === "ArrowUp" ? 1 : -1
+              );
+            }
+            return;
+          }
+
           const durationValue = this.noteValueKeyMap[e.code];
           if (durationValue) {
             if (!e.repeat && Notes.changeDuration(durationValue)) {
@@ -3523,6 +4604,15 @@
             CanvasUI.notify(AppState.minusActive ? "Minus on" : "Minus off");
           }
 
+          return;
+        }
+
+        if (e.code === "Insert") {
+          e.preventDefault();
+          if (!e.repeat) {
+            AppState.noteInput.insertMode = !AppState.noteInput.insertMode;
+            CanvasUI.notify(AppState.noteInput.insertMode ? "Insert mode on" : "Insert mode off");
+          }
           return;
         }
 
@@ -3660,6 +4750,29 @@
         ) {
           e.preventDefault();
           Notes.stepTonicOctave(e.code === "ArrowUp" ? 1 : -1);
+          return;
+        }
+
+        if (this.tonicModifierHeld) {
+          const octaveMatch = e.code.match(/^(?:Numpad|Digit)([0-9])$/);
+
+          if (octaveMatch) {
+            e.preventDefault();
+
+            if (!e.repeat) {
+              Notes.changeTonicOctave(Number(octaveMatch[1]));
+            }
+
+            return;
+          }
+        }
+
+        if (
+          this.tonicModifierHeld &&
+          (e.code === "ArrowLeft" || e.code === "ArrowRight")
+        ) {
+          e.preventDefault();
+          Notes.stepTonic(e.code === "ArrowLeft" ? -1 : 1);
           return;
         }
 
@@ -3836,6 +4949,7 @@
       },
 
       isDegreeHeld(degree) {
+        if (this.gamepadDegreeKeys.has(degree)) return true;
         for (const code of this.heldDegreeKeys) {
           if (this.degreeKeyMap[code] === degree) return true;
         }
@@ -3864,6 +4978,7 @@
       },
 
       down(e) {
+        if (e.button === 0) this.ensureAudioContext();
         if (AppState.playback.enabled) {
           e.preventDefault();
           return;
@@ -3871,7 +4986,7 @@
 
         if (e.button === 2) {
           e.preventDefault();
-          this.openContextMenu(this.pointer(e));
+          this.openPointerContextMenu(this.pointer(e));
           return;
         }
 
@@ -3924,6 +5039,9 @@
         }
 
         const hit = CanvasUI.hit(p.sx, p.sy);
+        if (hit?.type !== "commandConsolePanel") {
+          AppState.commandConsole.focused = false;
+        }
         const pickerPanel = this.pickerAtPoint(p);
 
         if (pickerPanel) {
@@ -3950,6 +5068,25 @@
         }
 
         if (hit) {
+          if (hit.type === "staffManagerItem") {
+            AppState.input.down = true;
+            AppState.input.pointerId = e.pointerId;
+            AppState.input.startX = p.sx;
+            AppState.input.startY = p.sy;
+            AppState.input.lastX = p.sx;
+            AppState.input.lastY = p.sy;
+            AppState.input.lastTime = performance.now();
+            AppState.staffManager.drag = {
+              staffId: hit.staff.id,
+              index: hit.staffIndex,
+              started: false,
+              pointerY: p.sy,
+              pointerVelocityY: 0,
+              grabOffsetY: p.sy - hit.y
+            };
+            return;
+          }
+
           if (hit.type === "cursorSlider" || hit.type === "controlSlider") {
             CanvasUI.setCursorSliderValue(hit, p.sx);
             AppState.input.activeSliderId = hit.id;
@@ -4049,6 +5186,37 @@
 
         if (!AppState.input.down || AppState.input.pointerId !== e.pointerId) return;
 
+        if (AppState.staffManager.drag) {
+          const drag = AppState.staffManager.drag;
+          const now = performance.now();
+          const dt = Math.max(1, now - AppState.input.lastTime);
+          const totalDy = p.sy - AppState.input.startY;
+          if (!drag.started && Math.abs(totalDy) > 6) {
+            drag.started = true;
+            AppState.input.dragging = true;
+            Notes.saveUndo();
+          }
+          drag.pointerVelocityY = (p.sy - AppState.input.lastY) / dt * 1000;
+          drag.pointerY = p.sy;
+
+          if (drag.started) {
+            const bounds = CanvasUI.staffManagerBounds();
+            const rowH = 38;
+            const rawIndex = Math.floor(
+              (p.sy - (bounds.y + 27) - AppState.staffManager.scrollY) / rowH
+            );
+            const nextIndex = Math.max(0, Math.min(AppState.staves.length - 1, rawIndex));
+            if (nextIndex !== drag.index) {
+              Notes.reorderStaff(drag.index, nextIndex);
+              drag.index = nextIndex;
+            }
+          }
+
+          AppState.input.lastY = p.sy;
+          AppState.input.lastTime = now;
+          return;
+        }
+
         if (AppState.input.activePickerDrag) {
           const drag = AppState.input.activePickerDrag;
           const scroll = AppState.pickerScroll[drag.picker];
@@ -4147,6 +5315,22 @@
         this.updateHover(p, e.shiftKey);
         const hit = CanvasUI.hit(p.sx, p.sy);
 
+        if (AppState.staffManager.drag) {
+          const drag = AppState.staffManager.drag;
+          const wasDragging = drag.started;
+          const staffId = drag.staffId;
+          AppState.staffManager.drag = null;
+          this.cleanup(e);
+          if (!wasDragging) {
+            const index = AppState.staves.findIndex(staff => staff.id === staffId);
+            if (index >= 0) {
+              AppState.activeStaffIndex = index;
+              Notes.resetCursorBlink();
+            }
+          }
+          return;
+        }
+
         if (AppState.input.activePickerDrag) {
           const drag = AppState.input.activePickerDrag;
           const scroll = AppState.pickerScroll[drag.picker];
@@ -4227,6 +5411,7 @@
         AppState.input.activeSliderId = null;
         AppState.input.activeBeamDrag = null;
         AppState.input.activePickerDrag = null;
+        AppState.staffManager.drag = null;
         clearTimeout(AppState.input.longPressTimer);
         AppState.input.longPressTimer = null;
       },
@@ -4235,6 +5420,53 @@
         e.preventDefault();
 
         const p = this.pointer(e);
+        const staffPanel = CanvasUI.visibleButtons.find(button =>
+          button.type === "staffManagerPanel" &&
+          p.sx >= button.x && p.sx <= button.x + button.w &&
+          p.sy >= button.y && p.sy <= button.y + button.h
+        );
+
+        if (staffPanel) {
+          AppState.staffManager.scrollY -= e.deltaY;
+          CanvasUI.clampStaffManagerScroll(staffPanel);
+          return;
+        }
+
+        const infoPanel = CanvasUI.visibleButtons.find(button =>
+          button.type === "infoHudPanel" &&
+          p.sx >= button.x && p.sx <= button.x + button.w &&
+          p.sy >= button.y && p.sy <= button.y + button.h
+        );
+
+        if (infoPanel) {
+          const visibleCount = Object.values(AppState.infoHud.fields).filter(Boolean).length;
+          const maxScroll = Math.max(0, visibleCount * 15 + 27 - infoPanel.h);
+          AppState.infoHud.scrollY = Math.max(
+            0,
+            Math.min(maxScroll, AppState.infoHud.scrollY + e.deltaY)
+          );
+          return;
+        }
+
+        const consolePanel = CanvasUI.visibleButtons.find(button =>
+          button.type === "commandConsolePanel" &&
+          p.sx >= button.x && p.sx <= button.x + button.w &&
+          p.sy >= button.y && p.sy <= button.y + button.h
+        );
+
+        if (consolePanel) {
+          const terminal = AppState.commandConsole;
+          const maxScroll = Math.max(
+            0,
+            (terminal.lines.length + 1) * 12 + 24 - consolePanel.h
+          );
+          terminal.scrollY = Math.max(
+            0,
+            Math.min(maxScroll, terminal.scrollY + e.deltaY)
+          );
+          return;
+        }
+
         const pickerPanel = this.pickerAtPoint(p);
 
         if (pickerPanel) {
@@ -4289,7 +5521,28 @@
         if (AppState.input.dragging || AppState.pinch.active) {
           AppState.camera.followX = AppState.camera.x;
           AppState.camera.followVelocityX = 0;
+          AppState.camera.trackCursorUntil = 0;
           return;
+        }
+
+        if (performance.now() < AppState.camera.trackCursorUntil) {
+          const active = Notes.activeItem();
+          const cursorWorldX = active
+            ? Notes.displayCenterX(active)
+            : AppState.cursorFreeX ?? Notes.insertionX(false);
+          const cursorScreenX = (cursorWorldX - AppState.camera.x) * AppState.camera.zoom;
+          const leftLimit = canvas.width * 0.18;
+          const rightLimit = canvas.width * 0.78;
+
+          if (cursorScreenX < leftLimit || cursorScreenX > rightLimit) {
+            const desiredScreenX = cursorScreenX < leftLimit
+              ? canvas.width * 0.30
+              : canvas.width * 0.66;
+            AppState.camera.followX = Math.max(
+              0,
+              cursorWorldX - desiredScreenX / AppState.camera.zoom
+            );
+          }
         }
 
         const seconds = Math.min(0.05, Math.max(0.001, dt / 1000));
@@ -4388,12 +5641,14 @@
         if (!VF || !vexContext || !VF.Glyph) return;
 
         const clef = Notes.staffClef(staff);
+        const isBass = clef === "bass";
+        const isMiddleC = clef === "middle-c";
         VF.Glyph.renderGlyph(
           vexContext,
           42,
-          Layout.lineY(clef === "bass" ? 1.7 : 3, staff),
+          Layout.lineY(isBass ? 1.7 : isMiddleC ? 2 : 3, staff),
           this.vexTrebleClefPoint(),
-          clef === "bass" ? "fClef" : "gClef",
+          isBass ? "fClef" : isMiddleC ? "cClef" : "gClef",
           { category: "clef_default" }
         );
       },
@@ -4714,7 +5969,11 @@
           ctx.font = "90px serif";
           ctx.fillStyle = "black";
           ctx.fillText(
-            Notes.staffClef(staffIndex) === "bass" ? "𝄢" : "𝄞",
+            Notes.staffClef(staffIndex) === "bass"
+              ? "𝄢"
+              : Notes.staffClef(staffIndex) === "middle-c"
+                ? "𝄡"
+                : "𝄞",
             45,
             Layout.lineY(4, staffIndex) + 30
           );
@@ -5144,7 +6403,7 @@
         const vexNote = new VF.StaveNote({
           keys: ordered.map(note => `${note.letter.toLowerCase()}/${note.octave}`),
           duration: this.vexDisplayDurationForChord(ordered),
-          clef: Notes.staffClef(ordered[0].staff ?? 0),
+          clef: Notes.vexClefName(ordered[0].staff ?? 0),
           auto_stem: false,
           stem_direction: stemPlan.direction,
           glyph_font_scale: this.vexGlyphPoint(),
@@ -5157,6 +6416,7 @@
 
         ordered.forEach((note, index) => {
           if (!note.showAccidental) return;
+          if (Math.abs(Notes.accidentalOffset[note.accidental] ?? 0) > 2) return;
           vexNote.addModifier(
             this.vexAccidentalModifier(note.accidental),
             index
@@ -5189,6 +6449,25 @@
 
           note.vexNoteheadOffsetX = notehead.x + displacement + width / 2 - sx;
           note.vexNoteheadY = notehead.y;
+        });
+
+        ordered.forEach(note => {
+          if (
+            !note.showAccidental ||
+            Math.abs(Notes.accidentalOffset[note.accidental] ?? 0) <= 2
+          ) return;
+
+          ctx.save();
+          ctx.fillStyle = "black";
+          ctx.font = "21px serif";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(
+            Notes.accidentalSymbol[note.accidental],
+            sx + (note.vexNoteheadOffsetX ?? 0) - 13,
+            note.vexNoteheadY ?? note.y
+          );
+          ctx.restore();
         });
 
         return vexNote;
@@ -5358,12 +6637,12 @@
         if (sx < -80 || sx > canvas.width + 80) return;
         const staff = rest.staff ?? 0;
         const clef = Notes.staffClef(staff);
-        const restKey = clef === "bass" ? "d/3" : "b/4";
+        const restKey = clef === "bass" ? "d/3" : clef === "middle-c" ? "c/4" : "b/4";
 
         const vexRest = new VF.StaveNote({
           keys: [restKey],
           duration: `${this.vexDuration(rest.value)}r`,
-          clef,
+          clef: Notes.vexClefName(staff),
           glyph_font_scale: this.vexGlyphPoint(),
           stroke_px: VF.StaveNote.LEDGER_LINE_OFFSET * this.vexGlyphScale()
         });
@@ -6676,6 +7955,81 @@
         ctx.restore();
       },
 
+      staffManagerPanel(panel) {
+        ctx.save();
+        this.neonPanel(panel, 0.82);
+        ctx.fillStyle = "rgba(232,255,255,0.88)";
+        ctx.font = "12px Geneva, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText("STAVES", panel.x + 10, panel.y + 14);
+        ctx.fillStyle = "rgba(160,220,235,0.62)";
+        ctx.font = "10px Geneva, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText("right-click", panel.x + panel.w - 9, panel.y + 14);
+
+        ctx.strokeStyle = "rgba(80,245,255,0.22)";
+        ctx.beginPath();
+        ctx.moveTo(panel.x + 5, panel.viewport.y - 1);
+        ctx.lineTo(panel.x + panel.w - 5, panel.viewport.y - 1);
+        ctx.stroke();
+        ctx.restore();
+      },
+
+      staffManagerItem(item) {
+        const drag = AppState.staffManager.drag;
+        const isDragged = drag?.staffId === item.staff.id;
+        const active = AppState.staves[AppState.activeStaffIndex]?.id === item.staff.id;
+        const viewport = item.viewport;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(viewport.x, viewport.y, viewport.w, viewport.h);
+        ctx.clip();
+
+        const gradient = ctx.createLinearGradient(item.x, item.y, item.x + item.w, item.y + item.h);
+        gradient.addColorStop(0, active ? "rgba(98,42,126,0.96)" : "rgba(18,15,50,0.94)");
+        gradient.addColorStop(1, isDragged ? "rgba(0,112,138,0.98)" : "rgba(0,62,82,0.92)");
+        ctx.fillStyle = gradient;
+        ctx.strokeStyle = isDragged
+          ? "rgba(255,240,116,0.96)"
+          : active
+            ? "rgba(255,120,230,0.82)"
+            : "rgba(80,235,255,0.42)";
+        ctx.lineWidth = isDragged ? 2 : 1;
+        ctx.shadowColor = isDragged ? "rgba(255,220,100,0.66)" : "rgba(80,235,255,0.22)";
+        ctx.shadowBlur = isDragged ? 14 : 5;
+        ctx.beginPath();
+        this.roundedRectPath(item.x, item.y, item.w, item.h, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "rgba(235,255,255,0.94)";
+        ctx.font = "12px Geneva, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        const maxName = item.staff.name.length > 13
+          ? `${item.staff.name.slice(0, 12)}…`
+          : item.staff.name;
+        ctx.fillText(maxName, item.x + 9, item.y + item.h / 2 - 5);
+        ctx.fillStyle = "rgba(155,220,235,0.72)";
+        ctx.font = "9px Geneva, sans-serif";
+        ctx.fillText(`${item.staff.clef} clef`, item.x + 9, item.y + item.h / 2 + 8);
+
+        const gripX = item.x + item.w - 14;
+        ctx.strokeStyle = "rgba(220,250,255,0.78)";
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = "round";
+        for (let offset = -5; offset <= 5; offset += 5) {
+          ctx.beginPath();
+          ctx.moveTo(gripX - 5, item.y + item.h / 2 + offset);
+          ctx.lineTo(gripX + 5, item.y + item.h / 2 + offset);
+          ctx.stroke();
+        }
+        ctx.restore();
+      },
+
       ui() {
         const cursorSliders = CanvasUI.visibleButtons.filter(
           b => b.type === "cursorSlider" || b.type === "controlSlider"
@@ -6685,11 +8039,25 @@
         for (const b of CanvasUI.visibleButtons) {
           if (b.type === "pickerPanel") {
             this.pickerPanel(b);
+          } else if (b.type === "staffManagerPanel") {
+            this.staffManagerPanel(b);
           }
         }
 
         for (const b of CanvasUI.visibleButtons) {
-          if (b.type === "menuTitle" || b.type === "pickerPanel") continue;
+          if (
+            b.type === "menuTitle" ||
+            b.type === "pickerPanel" ||
+            b.type === "staffManagerPanel" ||
+            b.type === "infoHudPanel" ||
+            b.type === "commandConsolePanel" ||
+            b.type === "midiPlaybackToggle"
+          ) continue;
+
+          if (b.type === "staffManagerItem") {
+            this.staffManagerItem(b);
+            continue;
+          }
 
           if (b.type === "cursorSlider" || b.type === "controlSlider") {
             this.cursorSlider(b);
@@ -6699,8 +8067,10 @@
           const active =
             (b.type === "noteValue" && b.value === AppState.noteInput.value) ||
             (b.type === "degree" && Input.isDegreeHeld(b.value)) ||
+            Input.gamepadUiIds.has(b.id) ||
             (b.id === "shift" && AppState.noteInput.shift) ||
             (b.id === "duration-edit" && AppState.noteInput.durationEditMode) ||
+            (b.id === "insert-mode" && AppState.noteInput.insertMode) ||
             (b.id === "virtual-k" && Input.keySignatureModifierHeld) ||
             (b.type === "tonicDisplay" &&
               (Input.tonicModifierHeld || AppState.noteInput.tonicMenuOpen)) ||
@@ -6871,12 +8241,320 @@
           ctx.shadowColor = "rgba(80,245,255,0.45)";
           ctx.shadowBlur = 5;
           ctx.fillText(item.label, x + 14, iy + itemH / 2);
+          if (item.keepMenuOpen) {
+            ctx.textAlign = "right";
+            ctx.fillText("›", x + w - 12, iy + itemH / 2);
+            ctx.textAlign = "left";
+          }
         });
 
+        ctx.restore();
+
+        const submenu = AppState.canvasMenu.submenu;
+        if (submenu?.items.length) {
+          const submenuH = submenu.items.length * itemH + 8;
+          this.neonPanel({ x: submenu.x, y: submenu.y, w, h: submenuH }, 0.98);
+          ctx.save();
+          ctx.font = "13px Geneva, sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "middle";
+          submenu.items.forEach((item, index) => {
+            const iy = submenu.y + 4 + index * itemH;
+            ctx.fillStyle = "rgba(232,255,255,0.9)";
+            ctx.shadowColor = "rgba(80,245,255,0.45)";
+            ctx.shadowBlur = 5;
+            ctx.fillText(item.label, submenu.x + 14, iy + itemH / 2);
+          });
+          ctx.restore();
+        }
+      },
+
+      commandConsole() {
+        const panel = CanvasUI.visibleButtons.find(button =>
+          button.type === "commandConsolePanel"
+        );
+        if (!panel) return;
+        const terminal = AppState.commandConsole;
+        const titleH = 19;
+        const lineH = 12;
+        const pad = 7;
+        const contentLines = [...terminal.lines, `> ${terminal.input}`];
+        const maxScroll = Math.max(
+          0,
+          contentLines.length * lineH + titleH + pad - panel.h
+        );
+        terminal.scrollY = Math.max(0, Math.min(maxScroll, terminal.scrollY));
+
+        ctx.save();
+        const gradient = ctx.createLinearGradient(
+          panel.x,
+          panel.y,
+          panel.x + panel.w,
+          panel.y + panel.h
+        );
+        gradient.addColorStop(0, "rgba(3,9,11,0.96)");
+        gradient.addColorStop(1, "rgba(0,35,42,0.94)");
+        ctx.fillStyle = gradient;
+        ctx.strokeStyle = terminal.focused
+          ? "rgba(125,255,160,0.92)"
+          : "rgba(75,220,170,0.48)";
+        ctx.lineWidth = terminal.focused ? 1.7 : 1;
+        ctx.beginPath();
+        this.roundedRectPath(panel.x, panel.y, panel.w, panel.h, 9);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        this.roundedRectPath(panel.x, panel.y, panel.w, panel.h, 9);
+        ctx.clip();
+
+        ctx.font = "10px Consolas, monospace";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "rgba(120,255,170,0.78)";
+        ctx.fillText("COMMAND", panel.x + pad, panel.y + 5);
+        ctx.fillStyle = "rgba(205,255,220,0.94)";
+        contentLines.forEach((line, index) => {
+          const lineY = panel.y + titleH + index * lineH - terminal.scrollY;
+          ctx.fillText(line, panel.x + pad, lineY);
+        });
+
+        if (terminal.focused && Math.floor(performance.now() / 500) % 2 === 0) {
+          const prompt = `> ${terminal.input}`;
+          const cursorX = panel.x + pad + ctx.measureText(prompt).width + 1;
+          const cursorY = panel.y + titleH + (contentLines.length - 1) * lineH - terminal.scrollY;
+          ctx.fillStyle = "rgba(150,255,185,0.95)";
+          ctx.fillRect(cursorX, cursorY, 5, 10);
+        }
+        ctx.restore();
+      },
+
+      midiKeyboard() {
+        const midi = AppState.midiController;
+        if (
+          midi.pendingHighlightNote !== null &&
+          midi.pressed.has(midi.pendingHighlightNote)
+        ) {
+          midi.lastHighlightTime = performance.now();
+          midi.latencyMs = Math.max(
+            0,
+            midi.lastHighlightTime - (midi.lastKeypressTime ?? midi.lastHighlightTime)
+          );
+          midi.pendingHighlightNote = null;
+        }
+        const x = 20;
+        const y = Math.max(CanvasUI.menuBarHeight + 42, Layout.inputPanel.y - 96);
+        const w = canvas.width - 40;
+        const h = 86;
+        const titleH = 17;
+        const keyH = h - titleH - 5;
+        const whiteNotes = [];
+        const blackNotes = [];
+        const isBlack = note => [1, 3, 6, 8, 10].includes(note % 12);
+
+        for (let note = 21; note <= 108; note++) {
+          (isBlack(note) ? blackNotes : whiteNotes).push(note);
+        }
+
+        const whiteW = w / whiteNotes.length;
+        const blackW = Math.max(5, whiteW * 0.62);
+
+        ctx.save();
+        ctx.fillStyle = "rgba(5,8,24,0.91)";
+        ctx.strokeStyle = midi.connected
+          ? "rgba(90,240,255,0.72)"
+          : "rgba(150,175,185,0.42)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        this.roundedRectPath(x - 5, y, w + 10, h, 9);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = "10px Geneva, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = midi.connected
+          ? "rgba(225,255,255,0.9)"
+          : "rgba(190,205,210,0.72)";
+        const status = !midi.supported
+          ? "MIDI unavailable"
+          : midi.connected
+            ? `MIDI: ${midi.id}`
+            : "MIDI: waiting for controller";
+        ctx.fillText(status, x + 3, y + titleH / 2 + 1);
+
+        const toggle = CanvasUI.visibleButtons.find(button =>
+          button.type === "midiPlaybackToggle"
+        );
+        if (toggle) {
+          const mode = AppState.midiPlayback.mode;
+          const knobRadius = 7;
+          const knobX = mode === 1
+            ? toggle.x + knobRadius + 2
+            : toggle.x + toggle.w - knobRadius - 2;
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#bbb";
+          ctx.strokeStyle = "#888";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          this.roundedRectPath(toggle.x, toggle.y, toggle.w, toggle.h, toggle.h / 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#f5f5f5";
+          ctx.strokeStyle = "#777";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(knobX, toggle.y + toggle.h / 2, knobRadius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.textAlign = "center";
+
+          const elapsed = performance.now() - AppState.midiPlayback.noticeStartedAt;
+          const duration = 3000;
+          const fadeStart = duration / 1.61803398875;
+          if (AppState.midiPlayback.noticeStartedAt > 0 && elapsed < duration) {
+            const fadeT = elapsed <= fadeStart
+              ? 0
+              : Math.min(1, (elapsed - fadeStart) / (duration - fadeStart));
+            const smoothFade = fadeT * fadeT * (3 - 2 * fadeT);
+            ctx.globalAlpha *= 1 - smoothFade;
+            ctx.font = "11px Geneva, sans-serif";
+            const notice = `MIDI playback mode ${mode} selected`;
+            const noticeW = ctx.measureText(notice).width + 16;
+            const noticeH = 22;
+            const noticeX = toggle.x + toggle.w / 2 - noticeW / 2;
+            const noticeY = toggle.y - noticeH - 6;
+            ctx.fillStyle = "#ddd";
+            ctx.strokeStyle = "#aaa";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            this.roundedRectPath(noticeX, noticeY, noticeW, noticeH, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#333";
+            ctx.textBaseline = "middle";
+            ctx.fillText(
+              notice,
+              toggle.x + toggle.w / 2,
+              noticeY + noticeH / 2
+            );
+            ctx.globalAlpha = 1;
+            ctx.shadowBlur = 0;
+          }
+        }
+
+        whiteNotes.forEach((note, index) => {
+          const keyX = x + index * whiteW;
+          const pressed = midi.pressed.has(note);
+          ctx.fillStyle = pressed ? "rgba(255,220,68,0.98)" : "rgba(247,248,242,0.98)";
+          ctx.strokeStyle = pressed ? "rgba(255,250,170,1)" : "rgba(15,20,28,0.82)";
+          ctx.lineWidth = pressed ? 1.5 : 0.75;
+          ctx.fillRect(keyX, y + titleH, whiteW, keyH);
+          ctx.strokeRect(keyX, y + titleH, whiteW, keyH);
+
+          if (note % 12 === 0) {
+            ctx.fillStyle = pressed ? "rgba(50,28,0,0.82)" : "rgba(30,40,48,0.62)";
+            ctx.font = "8px Geneva, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(`C${Math.floor(note / 12) - 1}`, keyX + whiteW / 2, y + h - 8);
+          }
+        });
+
+        blackNotes.forEach(note => {
+          let precedingWhites = 0;
+          for (let candidate = 21; candidate < note; candidate++) {
+            if (!isBlack(candidate)) precedingWhites++;
+          }
+          const keyX = x + precedingWhites * whiteW - blackW / 2;
+          const pressed = midi.pressed.has(note);
+          ctx.shadowColor = pressed ? "rgba(255,70,225,0.95)" : "transparent";
+          ctx.shadowBlur = pressed ? 10 : 0;
+          ctx.fillStyle = pressed ? "rgba(255,70,210,0.98)" : "rgba(8,10,18,0.98)";
+          ctx.strokeStyle = pressed ? "rgba(255,220,250,1)" : "rgba(90,105,118,0.72)";
+          ctx.lineWidth = pressed ? 1.4 : 0.7;
+          ctx.fillRect(keyX, y + titleH, blackW, keyH * 0.62);
+          ctx.strokeRect(keyX, y + titleH, blackW, keyH * 0.62);
+          ctx.shadowBlur = 0;
+        });
+        ctx.restore();
+      },
+
+      controllerDisplay() {
+        const gamepad = AppState.gamepad;
+        const held = gamepad.held;
+        const w = 266;
+        const h = 104;
+        const x = canvas.width - w - 16;
+        const y = CanvasUI.menuBarHeight + 50;
+
+        ctx.save();
+        ctx.globalAlpha = gamepad.connected ? 0.94 : 0.58;
+        const gradient = ctx.createLinearGradient(x, y, x + w, y + h);
+        gradient.addColorStop(0, "rgba(8,5,30,0.88)");
+        gradient.addColorStop(1, "rgba(0,48,70,0.84)");
+        ctx.fillStyle = gradient;
+        ctx.strokeStyle = gamepad.connected
+          ? "rgba(90,240,255,0.68)"
+          : "rgba(150,175,185,0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        this.roundedRectPath(x, y, w, h, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = "10px Geneva, sans-serif";
+        ctx.fillStyle = "rgba(225,255,255,0.82)";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(
+          gamepad.connected ? "USB CONTROLLER" : "USB CONTROLLER — CONNECTING",
+          x + 11,
+          y + 13
+        );
+
+        const drawControl = (token, label, cx, cy, radius = 10) => {
+          const active = held.has(token);
+          ctx.shadowColor = active ? "rgba(255,235,90,0.95)" : "rgba(80,235,255,0.22)";
+          ctx.shadowBlur = active ? 12 : 3;
+          ctx.fillStyle = active ? "rgba(255,205,60,0.98)" : "rgba(20,76,96,0.82)";
+          ctx.strokeStyle = active ? "rgba(255,255,210,0.98)" : "rgba(100,225,245,0.52)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = active ? "#251600" : "rgba(235,255,255,0.9)";
+          ctx.font = "9px Geneva, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(label, cx, cy + 0.5);
+        };
+
+        const dpadX = x + 47;
+        const dpadY = y + 67;
+        drawControl("up", "↑", dpadX, dpadY - 22, 9);
+        drawControl("down", "↓", dpadX, dpadY + 22, 9);
+        drawControl("left", "←", dpadX - 22, dpadY, 9);
+        drawControl("right", "→", dpadX + 22, dpadY, 9);
+
+        drawControl("back", "0", x + 103, y + 66, 9);
+        drawControl("start", "9", x + 130, y + 66, 9);
+        drawControl("lb", "5", x + 92, y + 35, 9);
+        drawControl("rb", "6", x + 174, y + 35, 9);
+        drawControl("lt", "7", x + 119, y + 35, 9);
+        drawControl("rt", "8", x + 147, y + 35, 9);
+
+        const faceX = x + 220;
+        const faceY = y + 67;
+        drawControl("y", "4", faceX, faceY - 22, 10);
+        drawControl("a", "1", faceX, faceY + 22, 10);
+        drawControl("x", "3", faceX - 22, faceY, 10);
+        drawControl("b", "2", faceX + 22, faceY, 10);
         ctx.restore();
       },
 
       debugHud() {
+        const panel = CanvasUI.visibleButtons.find(button => button.type === "infoHudPanel");
+        if (!panel) return;
         const sx = this.cursorScreenX();
         const sy = this.cursorScreenY();
         const wx = Input.screenToWorldX(sx);
@@ -6892,30 +8570,32 @@
           : AppState.cursorFreeX !== null
             ? "free cursor"
             : "none";
-        const lines = [
-          `cursor screen: ${sx.toFixed(1)}, ${sy.toFixed(1)}`,
-          `cursor world: ${wx.toFixed(1)}, staff ${AppState.cursorStaffOffset}`,
-          `selected: ${selectedLabel}`,
-          `cursor note: ${cursorPitch.letter}${cursorPitch.octave}`,
-          `duration: ${elapsed.toFixed(1)}s   fps: ${AppState.fps.toFixed(1)}`,
-          `camera: x ${AppState.camera.x.toFixed(1)}  zoom ${AppState.camera.zoom.toFixed(2)}`,
-          `mode: ${AppState.playback.enabled ? "playback" : "edit"}${AppState.playback.playing ? " playing" : ""}  minus: ${AppState.minusActive ? "on" : "off"}`,
-          `notes: ${AppState.notes.length}  cursorIndex: ${AppState.cursorIndex}`
-        ];
-        const lineH = 15;
-        const pad = 9;
-        const w = 318;
-        const h = lines.length * lineH + pad * 2;
-        const listArea = Layout.table;
-        const listBottom = Layout.inputPanel.y || (listArea.y + listArea.h);
-        const x = Math.max(
-          listArea.x + 8,
-          listArea.x + listArea.w - w - 14
-        );
-        const y = Math.max(
-          listArea.y + 8,
-          Math.min(listBottom - h - 8, listArea.y + 12)
-        );
+        const fieldLines = {
+          cursorScreen: `cursor screen: ${sx.toFixed(1)}, ${sy.toFixed(1)}`,
+          cursorWorld: `cursor world: ${wx.toFixed(1)}`,
+          selected: `selected: ${selectedLabel}`,
+          cursorNote: `cursor note: ${cursorPitch.letter}${cursorPitch.octave}`,
+          performance: `time ${elapsed.toFixed(1)}s / ${AppState.fps.toFixed(0)} fps`,
+          camera: `camera ${AppState.camera.x.toFixed(0)} / ${AppState.camera.zoom.toFixed(2)}x`,
+          mode: `mode: ${AppState.noteInput.insertMode ? "insert" : "overlay"}`,
+          cursorIndex: `cursor index: ${AppState.cursorIndex}`,
+          globalNoteCount: `global notes: ${AppState.notes.filter(item => item.kind === "note").length}`,
+          midiKeypressTime: `MIDI key: ${AppState.midiController.lastKeypressTime === null ? "--" : `${AppState.midiController.lastKeypressTime.toFixed(1)}ms`}`,
+          midiHighlightTime: `MIDI paint: ${AppState.midiController.lastHighlightTime === null ? "--" : `${AppState.midiController.lastHighlightTime.toFixed(1)}ms`}`,
+          midiLatency: `latency: ${AppState.midiController.latencyMs === null ? "--" : `${AppState.midiController.latencyMs.toFixed(2)}ms`}`
+        };
+        const lines = Object.keys(fieldLines)
+          .filter(key => AppState.infoHud.fields[key])
+          .map(key => fieldLines[key]);
+        const lineH = 13;
+        const pad = 7;
+        const titleH = 19;
+        const x = panel.x;
+        const y = panel.y;
+        const w = panel.w;
+        const h = panel.h;
+        const maxScroll = Math.max(0, lines.length * lineH + titleH + pad - h);
+        AppState.infoHud.scrollY = Math.max(0, Math.min(maxScroll, AppState.infoHud.scrollY));
 
         ctx.save();
         ctx.globalAlpha = 0.92;
@@ -6933,14 +8613,24 @@
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        ctx.font = "12px Consolas, monospace";
+        ctx.beginPath();
+        this.roundedRectPath(x, y, w, h, 10);
+        ctx.clip();
+        ctx.font = "10px Consolas, monospace";
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
         ctx.fillStyle = "rgba(226,255,255,0.92)";
         ctx.shadowColor = "rgba(80,245,255,0.38)";
         ctx.shadowBlur = 4;
+        ctx.fillStyle = "rgba(155,235,255,0.74)";
+        ctx.fillText("INFO", x + pad, y + 5);
+        ctx.fillStyle = "rgba(226,255,255,0.92)";
         lines.forEach((line, index) => {
-          ctx.fillText(line, x + pad, y + pad + index * lineH);
+          ctx.fillText(
+            line,
+            x + pad,
+            y + titleH + index * lineH - AppState.infoHud.scrollY
+          );
         });
         ctx.restore();
       },
@@ -6969,9 +8659,12 @@
         this.table();
         this.inputPanel();
         this.ui();
+        this.commandConsole();
+        this.debugHud();
+        this.midiKeyboard();
+        this.controllerDisplay();
         this.contextMenu();
         this.playbackBadge();
-        this.debugHud();
         this.welcomeScreen();
       }
     };
@@ -7040,11 +8733,13 @@
 
       musicXML() {
         const alter = {
+          "triple-flat": -3,
           "double-flat": -2,
           flat: -1,
           natural: 0,
           sharp: 1,
-          "double-sharp": 2
+          "double-sharp": 2,
+          "triple-sharp": 3
         };
 
         let xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -7196,7 +8891,9 @@
         : instantFps;
 
       Input.updateMomentum();
+      Input.updateGamepad();
       Input.updatePickerMomentum(dt);
+      Input.updateStaffManagerAnimation(dt);
       Input.updateCameraFollow(dt);
       Notes.layout();
       Notes.updateTableScroll(dt);
