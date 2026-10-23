@@ -1,0 +1,35 @@
+{
+  "metrics": {
+    "spy": {
+      "value": 763.9600219726562,
+      "date": "2026-10-22",
+      "source": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=2y&interval=1d"
+    },
+    "rsi": {
+      "value": 45.1715770161726,
+      "date": "2026-10-22",
+      "source": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=2y&interval=1d"
+    },
+    "sma": {
+      "value": 1.051338878933138,
+      "date": "2026-10-22",
+      "source": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=2y&interval=1d"
+    },
+    "drawdown": {
+      "value": -1.9420098270131358,
+      "date": "2026-10-22",
+      "source": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=2y&interval=1d"
+    },
+    "buffett": {
+      "value": 287.46626158560804,
+      "date": "2026-04-01",
+      "equityMillionsUSD": 93607725.0,
+      "gdpBillionsUSD": 32563.03,
+      "source": "https://www.federalreserve.gov/releases/z1/current/z1_csv_files.zip",
+      "gdpSource": "https://convextrade.com/api/public/data/GDP?start=2020-01-01",
+      "method": "LM883164115.Q / 1000 / GDP * 100; matched quarter, quarterly market value / annualized nominal GDP"
+    }
+  },
+  "checkedAt": "2026-10-23T02:34:00.480366+00:00",
+  "errors": {}
+}

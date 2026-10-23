@@ -288,6 +288,7 @@ a:hover{
 }
 
 .indicator-table td:nth-child(2){
+  font-size:0.72rem;
   color:#f2f2f2;
   font-weight:bold;
   text-align:right;
@@ -326,6 +327,22 @@ a:hover{
   font-size:0.7rem;
 }
 
+
+/* ===== INDICATOR EXPLANATIONS ===== */
+.indicator-help{color:#999;font-size:0.7rem;line-height:1.5;}
+.indicator-help a{color:#9bd8b5;}
+.indicator-table details{position:relative;}
+.indicator-table summary{cursor:help;text-decoration:underline dotted;text-underline-offset:3px;}
+.indicator-table summary::marker{font-size:0.6em;}
+.metric-description{display:none;position:absolute;left:0;top:100%;width:min(290px,75vw);z-index:30;background:#17221c;border:1px solid #40825a;border-radius:10px;padding:12px;box-shadow:0 8px 24px #000;font-size:0.78rem;line-height:1.6;color:#eee;font-weight:normal;}
+.metric-description p{margin:0 0 8px;}
+.indicator-table details:hover .metric-description,
+.indicator-table details:focus-within .metric-description,
+.indicator-table details[open] .metric-description{display:block;}
+.indicator-table .metric-group th{color:#b4dfc5;padding-top:16px;font-size:0.72rem;}
+.iss-coordinates{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:0.9rem;}
+.iss-coordinates dt{color:#aaa;}
+.iss-coordinates dd{margin:0;text-align:right;color:#f2f2f2;font-variant-numeric:tabular-nums;}
 
 /* ===== CURRENCY ===== */
 
@@ -938,67 +955,26 @@ setInterval(loadWeather, 300000);
 
       <h2>Economic Indicators</h2>
 
-      <table class="indicator-table" aria-label="Current economic indicators">
-        <thead>
-          <tr>
-            <th>Indicator</th>
-            <th>Value</th>
-            <th>As of</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><a href="https://api.gold-api.com/price/XAU" target="_blank">Gold</a></td>
-            <td id="goldPrice">Loading...</td>
-            <td class="indicator-source">spot</td>
-          </tr>
-          <tr>
-            <td><a href="https://api.gold-api.com/price/XAG" target="_blank">Silver</a></td>
-            <td id="silverPrice">Loading...</td>
-            <td class="indicator-source">spot</td>
-          </tr>
-          <tr>
-            <td>Gold / silver</td>
-            <td id="goldSilverRatio">Loading...</td>
-            <td class="indicator-source">ratio</td>
-          </tr>
-          <tr>
-            <td><a href="https://convextrade.com/metrics/dcoilwtico" target="_blank">WTI crude oil</a></td>
-            <td id="wtiPrice">Loading...</td>
-            <td id="wtiDate" class="indicator-source">daily</td>
-          </tr>
-          <tr>
-            <td><a href="https://fred.stlouisfed.org/series/APUS49D7471A" target="_blank">Seattle-area gas</a></td>
-            <td id="seattleGasPrice">Loading...</td>
-            <td id="seattleGasDate" class="indicator-source">monthly</td>
-          </tr>
-          <tr>
-            <td><a href="https://fred.stlouisfed.org/series/GASDESW" target="_blank">U.S. diesel</a></td>
-            <td id="dieselPrice">Loading...</td>
-            <td id="dieselDate" class="indicator-source">weekly</td>
-          </tr>
-          <tr>
-            <td><a href="https://fred.stlouisfed.org/series/DGS10" target="_blank">10-year Treasury</a></td>
-            <td id="treasuryRate">Loading...</td>
-            <td id="treasuryDate" class="indicator-source">daily</td>
-          </tr>
-          <tr>
-            <td><a href="https://fred.stlouisfed.org/series/UNRATE" target="_blank">U.S. unemployment</a></td>
-            <td id="unemploymentRate">Loading...</td>
-            <td id="unemploymentDate" class="indicator-source">monthly</td>
-          </tr>
-        </tbody>
+      <p class="indicator-help">Hover, focus, or tap an indicator to learn what it means.</p>
+      <table class="indicator-table" aria-label="Economic indicators and market metrics">
+        <thead><tr><th>Indicator</th><th>Value</th><th>As of</th></tr></thead>
+        <tbody id="economicRows"></tbody>
       </table>
-
-      <div class="indicator-meta">
-        <span id="indicatorUpdated">Updating...</span>
-        <a href="https://gasprices.aaa.com/?state=WA" target="_blank">Snohomish-area daily fuel prices ↗</a>
-      </div>
-
-      <button class="compact-button" onclick="loadEconomicIndicators()">Refresh</button>
-
+      <div class="indicator-meta"><span id="indicatorUpdated">Updating...</span></div>
+      <button id="refreshIndicators" class="compact-button" type="button">Refresh</button>
+      <p class="indicator-help">Market feeds checked every 6 hours; observations may be daily, monthly, or quarterly. RSI and Buffett use dated snapshots; check the observation dates.</p>
+      <p class="indicator-help"><a href="https://convextrade.com" target="_blank" rel="noopener noreferrer">Data by Convex</a> · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">ExchangeRate-API</a> · FRED / Federal Reserve · Yahoo Finance</p>
     </div>
 
+    <div class="panel" id="issPanel">
+      <h2>International Space Station</h2>
+      <p class="indicator-help">Live orbital position · display updates twice per second</p>
+      <dl class="iss-coordinates"><dt>Latitude</dt><dd id="issLatitude">Loading...</dd><dt>Longitude</dt><dd id="issLongitude">Loading...</dd></dl>
+      <p id="issDetails" class="indicator-help"></p>
+      <p id="issStatus" class="indicator-help" role="status">Connecting to orbital feed...</p>
+      <a id="issMap" href="https://wheretheiss.at/" target="_blank" rel="noopener noreferrer">View location on map ↗</a>
+      <p class="indicator-help"><a href="https://wheretheiss.at/w/developer" target="_blank" rel="noopener noreferrer">Where the ISS at?</a> orbital predictions; interpolated at 2 Hz. Feed refreshed every 5 seconds.</p>
+    </div>
 
   <!-- SOUNDCLOUD PLAYER -->
   <div class="panel">
@@ -1117,101 +1093,7 @@ setInterval(loadWeather, 300000);
 
 
 
-    <!-- CURRENCY -->
-
-    <div class="panel">
-
-
-
-      <div class="widget">
-
-
-
-        <div class="title">
-
-          MXN ⇄ USD
-
-        </div>
-
-
-
-        <div class="rate-box">
-
-
-
-          <div class="label">
-
-            Peso to Dollar
-
-          </div>
-
-
-
-          <div id="mxnToUsd"
-
-          class="value">
-
-            Loading...
-
-          </div>
-
-
-
-        </div>
-
-
-
-        <div class="rate-box">
-
-
-
-          <div class="label">
-
-            Dollar to Peso
-
-          </div>
-
-
-
-          <div id="usdToMxn"
-
-          class="value">
-
-            Loading...
-
-          </div>
-
-
-
-        </div>
-
-
-
-        <div id="updated"
-
-        class="updated"></div>
-
-
-
-        <button onclick="loadRates()">
-
-          Refresh
-
-        </button>
-
-
-
-      </div>
-
-
-
-    </div>
-
-
-
   </div>
-
-
 
   <!-- ===== RIGHT COLUMN ===== -->
 
@@ -1618,219 +1500,7 @@ startTime();
 
 
 
-<!-- ===== CURRENCY ===== -->
-
-
-
-<script>
-
-
-
-async function loadRates(){
-
-
-
-  const mxnToUsdEl =
-
-    document.getElementById("mxnToUsd");
-
-
-
-  const usdToMxnEl =
-
-    document.getElementById("usdToMxn");
-
-
-
-  const updatedEl =
-
-    document.getElementById("updated");
-
-
-
-  mxnToUsdEl.textContent = "Loading...";
-
-  usdToMxnEl.textContent = "Loading...";
-
-
-
-  try{
-
-
-
-    const response = await fetch(
-
-      "https://open.er-api.com/v6/latest/USD"
-
-    );
-
-
-
-    const data = await response.json();
-
-
-
-    const mxnPerUsd =
-
-      data.rates.MXN;
-
-
-
-    const usdPerMxn =
-
-      1 / mxnPerUsd;
-
-
-
-    usdToMxnEl.textContent =
-
-      "$1 USD = " +
-
-      mxnPerUsd.toFixed(2) +
-
-      " MXN";
-
-
-
-    mxnToUsdEl.textContent =
-
-      "$1 MXN = " +
-
-      usdPerMxn.toFixed(4) +
-
-      " USD";
-
-
-
-    updatedEl.textContent =
-
-      "Updated: " +
-
-      new Date(
-
-        data.time_last_update_utc
-
-      ).toLocaleString();
-
-
-
-  }catch(err){
-
-
-
-    mxnToUsdEl.textContent = "Failed";
-
-    usdToMxnEl.textContent = "Failed";
-
-
-
-    updatedEl.textContent =
-
-      err.message;
-
-  }
-
-
-
-}
-
-
-
-loadRates();
-
-
-
-const indicatorSeries = {
-  wti: { id:"DCOILWTICO", value:"wtiPrice", date:"wtiDate", prefix:"$", suffix:"/bbl", digits:2 },
-  gas: { id:"APUS49D7471A", value:"seattleGasPrice", date:"seattleGasDate", prefix:"$", suffix:"/gal", digits:2 },
-  diesel: { id:"GASDESW", value:"dieselPrice", date:"dieselDate", prefix:"$", suffix:"/gal", digits:2 },
-  treasury: { id:"DGS10", value:"treasuryRate", date:"treasuryDate", prefix:"", suffix:"%", digits:2 },
-  unemployment: { id:"UNRATE", value:"unemploymentRate", date:"unemploymentDate", prefix:"", suffix:"%", digits:1 }
-};
-
-function shortDate(dateString){
-  const date = new Date(dateString + "T00:00:00");
-  return date.toLocaleDateString(undefined, { month:"short", day:"numeric" });
-}
-
-async function loadSeries(config){
-  const response = await fetch(
-    `https://convextrade.com/api/public/data/${config.id}`
-  );
-
-  if(!response.ok) throw new Error(`${config.id}: ${response.status}`);
-
-  const result = await response.json();
-  const latest = [...result.data].reverse().find(item =>
-    item.value !== null && Number.isFinite(Number(item.value))
-  );
-
-  if(!latest) throw new Error(`${config.id}: no current value`);
-
-  document.getElementById(config.value).textContent =
-    config.prefix + Number(latest.value).toFixed(config.digits) + config.suffix;
-  document.getElementById(config.date).textContent = shortDate(latest.date);
-}
-
-async function loadEconomicIndicators(){
-  const valueIds = [
-    "goldPrice", "silverPrice", "goldSilverRatio",
-    ...Object.values(indicatorSeries).map(series => series.value)
-  ];
-
-  valueIds.forEach(id => {
-    document.getElementById(id).textContent = "Loading...";
-  });
-
-  const metalsTask = Promise.all([
-    fetch("https://api.gold-api.com/price/XAU").then(response => {
-      if(!response.ok) throw new Error(`Gold: ${response.status}`);
-      return response.json();
-    }),
-    fetch("https://api.gold-api.com/price/XAG").then(response => {
-      if(!response.ok) throw new Error(`Silver: ${response.status}`);
-      return response.json();
-    })
-  ]).then(([goldData, silverData]) => {
-    const gold = Number(goldData.price);
-    const silver = Number(silverData.price);
-
-    document.getElementById("goldPrice").textContent = `$${gold.toFixed(2)}/oz`;
-    document.getElementById("silverPrice").textContent = `$${silver.toFixed(2)}/oz`;
-    document.getElementById("goldSilverRatio").textContent = (gold / silver).toFixed(2);
-  });
-
-  const tasks = [
-    metalsTask,
-    ...Object.values(indicatorSeries).map(loadSeries)
-  ];
-
-  const results = await Promise.allSettled(tasks);
-  const failed = results.filter(result => result.status === "rejected");
-
-  if(failed.length){
-    console.error("Indicator update failures:", failed);
-    valueIds.forEach(id => {
-      const el = document.getElementById(id);
-      if(el.textContent === "Loading...") el.textContent = "Unavailable";
-    });
-  }
-
-  document.getElementById("indicatorUpdated").textContent =
-    `Refreshed ${new Date().toLocaleTimeString([], { hour:"numeric", minute:"2-digit" })}`;
-}
-
-loadEconomicIndicators();
-setInterval(loadEconomicIndicators, 900000);
-
-
-
-
-
-
-</script>
-
-
+<script src="indicators.js"></script>
 
 <script>
 
