@@ -653,7 +653,7 @@ button:hover{
 }
 
 #googleQuery{
-  flex:1;
+  width:100%;
   min-width:0;
   padding:12px 14px;
   border:1px solid var(--border);
@@ -673,6 +673,13 @@ button:hover{
   margin:0;
   flex-shrink:0;
 }
+.google-search-field{position:relative;flex:1;min-width:0;}
+#googleSuggestions{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:1000;margin:0;padding:6px;list-style:none;background:#141a16;border:1px solid #40825a;border-radius:10px;box-shadow:0 10px 24px #0009;max-height:50vh;overflow-y:auto;}
+#googleSuggestions[hidden]{display:none;}
+#googleSuggestions [role="option"]{padding:10px 12px;border-radius:6px;color:#eee;cursor:pointer;overflow-wrap:anywhere;font-size:0.9rem;}
+#googleSuggestions [role="option"]:hover,
+#googleSuggestions [aria-selected="true"]{background:#234b33;color:#fff;}
+.search-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 </style>
 
 </head>
@@ -872,7 +879,7 @@ setInterval(loadWeather, 300000);
 <a target="_blank" rel="noopener noreferrer" href="https://my.adp.com/">ADP Employee Login</a>
 <a target="_blank" rel="noopener noreferrer" href="https://www.adp.com/logins.aspx">ADP Login Help</a>
 <a target="_blank" rel="noopener noreferrer" href="https://www.adp.com/logins/adp-mobile-solutions.aspx">ADP Mobile Solutions</a>
-<a target="_blank" rel="noopener noreferrer" href="https://www.yourplanaccess.net/nwps/">Northwest Plan Services 401(k)</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.yourplanaccess.net/nwps/">NWPS</a>
 <a target="_blank" rel="noopener noreferrer" href="https://www.durhamschoolservices.com/">Durham School Services</a>
 <a target="_blank" rel="noopener noreferrer" href="https://www.durhamschoolservices.com/contact/">Durham HR Contact</a>
 <a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/forms/d/e/1FAIpQLSf8UisZxxLbB8RxUjFRDCow5tQXQUnYrrmXiPvO9tz-a3VQKw/viewform">Durham Route Correction Form</a>
@@ -913,6 +920,26 @@ setInterval(loadWeather, 300000);
 <a target="_blank" rel="noopener noreferrer" href="https://www.ice.gov/check-in">ICE Check-In - Official Website</a>
 <a target="_blank" rel="noopener noreferrer" href="https://portal.ice.gov/ocoa">ICE COCA Portal</a>
 
+<hr>
+<!-- Games -->
+<a target="_blank" rel="noopener noreferrer" href="../school-bus-derby/school_bus_derby_v20240715.html">School Bus Derby</a>
+<a target="_blank" rel="noopener noreferrer" href="https://hendorism.github.io/musicnotes/MusicNotes2026/MusicNotes2026-0006-dinosaurio.html?v=20260701-blue-screen-fix">Music Notes - Dinosaurio</a>
+<hr>
+
+<ul>
+  <li><a href="https://poki.com">Poki</a></li>
+  <li><a href="https://www.crazygames.com">CrazyGames</a></li>
+  <li><a href="https://www.coolmathgames.com">Coolmath Games</a></li>
+  <li><a href="https://www.addictinggames.com">Addicting Games</a></li>
+  <li><a href="https://armorgames.com">Armor Games</a></li>
+  <li><a href="https://www.newgrounds.com/games">Newgrounds</a></li>
+  <li><a href="https://www.kongregate.com">Kongregate</a></li>
+  <li><a href="https://www.y8.com">Y8 Games</a></li>
+  <li><a href="https://www.friv.com">Friv</a></li>
+  <li><a href="https://www.247games.com">247 Games</a></li>
+  <li><a href="https://flashpointarchive.org">Flashpoint Archive</a></li>
+</ul>
+
 
 
 
@@ -931,9 +958,14 @@ setInterval(loadWeather, 300000);
 
 
 <form id="googleSearch" role="search" action="https://www.google.com/search" method="get" target="_blank" rel="noopener noreferrer">
-  <input id="googleQuery" type="search" name="q" aria-label="Search Google" placeholder="Search Google…" autocomplete="off" autofocus required>
+  <div class="google-search-field">
+    <input id="googleQuery" type="search" name="q" role="combobox" aria-label="Search Google" aria-autocomplete="list" aria-expanded="false" aria-controls="googleSuggestions" aria-describedby="googleSearchStatus" placeholder="Search Google…" autocomplete="off" autofocus required>
+    <ul id="googleSuggestions" role="listbox" aria-label="Google search suggestions" hidden></ul>
+    <span id="googleSearchStatus" class="search-status" role="status" aria-live="polite"></span>
+  </div>
   <button type="submit">Search</button>
 </form>
+<script src="search-suggestions.js"></script>
 <!-- ===== DASHBOARD ===== -->
 
 
