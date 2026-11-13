@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+
+<title>Hendorism Dashboard</title>
+
+
+
+<style>
+
+
+
+:root{
+
+  --bg:#070707;
+
+  --panel:#111;
+
+  --panel2:#181818;
+
+  --text:#33cc76;
+
+  --accent:#dd3399;
+
+  --border:#2a2a2a;
+
+}
+
+
+
+*{
+
+  box-sizing:border-box;
+
+}
+
+
+
+body{
+
+  margin:0;
+
+  padding:14px;
+
+  background-color:var(--bg);
+
+  color:var(--text);
+
+  font-family:monospace;
+
+  font-size:18px;
+
+  overflow-x:hidden;
+
+}
+
+
+
+/* ===== TOP BAR ===== */
+
+
+
+#topbar{
+  position:sticky;
+  top:0;
+  z-index:999;
+
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+
+
+  background:rgba(0,0,0,0.92);
+
+
+
+  border:1px solid #222;
+
+
+
+  border-radius:12px;
+
+  padding:10px 12px;
+
+  margin-bottom:14px;
+
+
+  backdrop-filter:blur(8px);
+
+}
+
+
+
+#time{
+  flex:0 0 auto;
+  min-width:112px;
+  text-align:right;
+  font-size:1.5rem;
+  color:#8dffb6;
+  line-height:1;
+  padding-top:4px;
+}
+
+
+/* ===== MAIN LAYOUT ===== */
+
+
+
+#dashboard{
+
+  display:grid;
+
+  grid-template-columns:360px 1fr;
+
+  gap:20px;
+
+}
+
+
+
+/* ===== PANELS ===== */
+
+
+
+.panel{
+
+  background:linear-gradient(
+
+    180deg,
+
+    var(--panel),
+
+    var(--panel2)
+
+  );
+
+
+
+  border:1px solid var(--border);
+
+
+
+  border-radius:18px;
+
+
+
+  padding:18px;
+
+
+
+  margin-bottom:20px;
+
+
+
+  box-shadow:
+
+    0 0 18px rgba(0,0,0,0.35);
+
+}
+
+
+
+.panel h2{
+
+  margin-top:0;
+
+  margin-bottom:14px;
+
+  color:white;
+
+  font-size:1.05rem;
+
+}
+
+
+
+/* ===== LINKS ===== */
+
+
+
+a{
+
+  color:var(--text);
+
+  text-decoration:none;
+
+  transition:0.15s;
+
+}
+
+
+
+a:hover{
+
+  color:#b18cff;
+
+}
+
+
+
+.mylinks a{
+  display:inline-flex;
+  align-items:center;
+
+  min-height:24px;
+  padding:4px 8px;
+
+  border:1px solid #242424;
+  border-radius:6px;
+
+  margin:0;
+
+  background:#101010;
+  font-size:0.76rem;
+  line-height:1;
+  white-space:nowrap;
+}
+
+.mylinks a:hover{
+  background:#1e1e1e;
+  transform:translateY(-1px);
+}
+
+.mylinks hr{
+  border:none;
+  width:1px;
+  height:24px;
+  background:var(--accent);
+  margin:0 2px;
+}
+
+#quickLinks{
+  flex:1 1 auto;
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:flex-start;
+  gap:5px;
+  min-width:0;
+}
+
+#quickLinks #weatherWidget{
+  flex:0 0 auto;
+}
+
+.linkChips{
+  flex:1 1 auto;
+  display:flex;
+  flex-wrap:wrap;
+  align-content:flex-start;
+  align-items:flex-start;
+  gap:5px;
+  min-width:0;
+}
+
+
+/* ===== ECONOMIC INDICATORS ===== */
+
+.indicator-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:0.78rem;
+}
+
+.indicator-table th,
+.indicator-table td{
+  padding:7px 6px;
+  border-bottom:1px solid #252525;
+  text-align:left;
+  vertical-align:middle;
+}
+
+.indicator-table th{
+  color:#888;
+  font-size:0.68rem;
+  font-weight:normal;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+}
+
+.indicator-table td:nth-child(2){
+  font-size:0.72rem;
+  color:#f2f2f2;
+  font-weight:bold;
+  text-align:right;
+  white-space:nowrap;
+}
+
+.indicator-table td:last-child,
+.indicator-table th:last-child{
+  text-align:right;
+}
+
+.indicator-table tr:last-child td{
+  border-bottom:0;
+}
+
+.indicator-source{
+  color:#777;
+  font-size:0.68rem;
+  white-space:nowrap;
+}
+
+.indicator-meta{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:8px;
+  color:#777;
+  font-size:0.66rem;
+}
+
+.compact-button{
+  width:auto;
+  margin:8px 0 0;
+  padding:6px 10px;
+  border-radius:7px;
+  font-size:0.7rem;
+}
+
+
+/* ===== INDICATOR EXPLANATIONS ===== */
+.indicator-help{color:#999;font-size:0.7rem;line-height:1.5;}
+.indicator-help a{color:#9bd8b5;}
+.indicator-table details{position:relative;}
+.indicator-table summary{cursor:help;text-decoration:underline dotted;text-underline-offset:3px;}
+.indicator-table summary::marker{font-size:0.6em;}
+.metric-description{display:none;position:absolute;left:0;top:100%;width:min(290px,75vw);z-index:30;background:#17221c;border:1px solid #40825a;border-radius:10px;padding:12px;box-shadow:0 8px 24px #000;font-size:0.78rem;line-height:1.6;color:#eee;font-weight:normal;}
+.metric-description p{margin:0 0 8px;}
+.indicator-table details:hover .metric-description,
+.indicator-table details:focus-within .metric-description,
+.indicator-table details[open] .metric-description{display:block;}
+.indicator-table .metric-group th{color:#b4dfc5;padding-top:16px;font-size:0.72rem;}
+.iss-coordinates{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:0.9rem;}
+.iss-coordinates dt{color:#aaa;}
+.iss-coordinates dd{margin:0;text-align:right;color:#f2f2f2;font-variant-numeric:tabular-nums;}
+
+/* ===== CURRENCY ===== */
+
+
+.widget{
+
+  background:#121212;
+
+  border-radius:16px;
+
+  padding:18px;
+
+  border:1px solid #222;
+
+}
+
+
+
+.title{
+
+  font-size:22px;
+
+  font-weight:bold;
+
+  margin-bottom:14px;
+
+  color:white;
+
+}
+
+
+
+.rate-box{
+
+  background:#0b0b0b;
+
+  border:1px solid #222;
+
+  border-radius:12px;
+
+  padding:14px;
+
+  margin-bottom:12px;
+
+}
+
+
+
+.label{
+
+  color:#999;
+
+  font-size:14px;
+
+}
+
+
+
+.value{
+
+  font-size:30px;
+
+  margin-top:5px;
+
+  color:#42ff9c;
+
+}
+
+
+
+.updated{
+
+  color:#777;
+
+  font-size:13px;
+
+  margin-top:8px;
+
+}
+
+
+
+button{
+  margin-top:14px;
+
+  padding:10px 14px;
+
+  width:100%;
+
+  border:none;
+
+  border-radius:10px;
+
+  background:#145a32;
+
+  color:white;
+
+  font-family:inherit;
+
+  cursor:pointer;
+
+}
+
+
+
+button:hover{
+
+  background:#1f8149;
+
+}
+
+
+
+/* ===== TRADING VIEW ===== */
+
+
+
+.chart-wrap{
+
+  width:100%;
+
+  overflow:hidden;
+
+  border-radius:14px;
+
+}
+
+
+
+/* ===== MOBILE ===== */
+
+
+
+@media(max-width:900px){
+
+
+
+  #dashboard{
+
+    grid-template-columns:1fr;
+
+  }
+
+
+
+  #time{
+
+    font-size:1.4rem;
+
+  }
+
+
+
+  body{
+
+    font-size:16px;
+
+    padding:10px;
+
+  }
+
+
+
+}
+
+.fb-page,
+
+.fb-page span,
+
+.fb-page iframe{
+
+
+
+  width:100% !important;
+
+
+
+}
+
+
+
+/* ===== SOCIAL FEED ===== */
+
+
+
+.social{
+
+  display:flex;
+
+  flex-direction:column;
+
+  gap:12px;
+
+}
+
+
+
+.social-box{
+
+
+
+  background:#0b0b0b;
+
+
+
+  border:1px solid #222;
+
+
+
+  border-radius:12px;
+
+
+
+  padding:12px;
+
+
+
+}
+
+
+
+.social-title{
+
+
+
+  font-size:0.85rem;
+
+
+
+  color:#aaa;
+
+
+
+  margin-bottom:8px;
+
+
+
+  letter-spacing:0.5px;
+
+
+
+}
+
+
+
+.social iframe{
+
+
+
+  width:100%;
+
+
+
+  border:none;
+
+
+
+  border-radius:10px;
+
+
+
+  aspect-ratio:16/9;
+
+
+
+}
+
+
+
+/* Facebook plugin responsiveness */
+
+.fb-page,
+
+.fb-page span,
+
+.fb-page iframe{
+
+  width:100% !important;
+
+}
+
+#weatherWidget{
+  min-width:112px;
+  max-height:52px;
+  overflow:hidden;
+  padding:3px 8px;
+  border:1px solid #242424;
+  border-radius:6px;
+  background:#0d0d0d;
+}
+
+@media (max-width:800px){
+  #topbar{
+    flex-direction:column;
+  }
+
+  #time{
+    text-align:left;
+    min-width:0;
+  }
+}
+/* ===== GOOGLE SEARCH ===== */
+
+#googleSearch{
+  display:flex;
+  gap:10px;
+  margin:0 0 20px;
+}
+
+#googleQuery{
+  width:100%;
+  min-width:0;
+  padding:12px 14px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--panel);
+  color:#fff;
+  font:inherit;
+}
+
+#googleQuery:focus{
+  outline:2px solid var(--text);
+  outline-offset:2px;
+}
+
+#googleSearch button{
+  width:auto;
+  margin:0;
+  flex-shrink:0;
+}
+.google-search-field{position:relative;flex:1;min-width:0;}
+#googleSuggestions{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:1000;margin:0;padding:6px;list-style:none;background:#141a16;border:1px solid #40825a;border-radius:10px;box-shadow:0 10px 24px #0009;max-height:50vh;overflow-y:auto;}
+#googleSuggestions[hidden]{display:none;}
+#googleSuggestions [role="option"]{padding:10px 12px;border-radius:6px;color:#eee;cursor:pointer;overflow-wrap:anywhere;font-size:0.9rem;}
+#googleSuggestions [role="option"]:hover,
+#googleSuggestions [aria-selected="true"]{background:#234b33;color:#fff;}
+.search-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+</style>
+
+</head>
+
+
+
+<body>
+
+
+
+<!-- ===== TOP BAR ===== -->
+
+
+
+<div id="topbar">
+
+  <div id="quickLinks" class="mylinks">
+
+    <!-- WEATHER -->
+    <div id="weatherWidget">
+    <div id="weatherWidgetInner"></div>
+
+
+
+<script>
+
+async function loadWeather(){
+
+
+
+  const el =
+
+    document.getElementById("weatherWidgetInner");
+
+
+
+  try{
+
+
+
+    // Seattle coordinates
+
+    const lat = 47.6062;
+
+    const lon = -122.3321;
+
+
+
+    const url =
+
+      `https://api.open-meteo.com/v1/forecast` +
+
+      `?latitude=${lat}&longitude=${lon}` +
+
+      `&current=temperature_2m,weather_code,wind_speed_10m`;
+
+
+
+    const res =
+
+      await fetch(url);
+
+
+
+    const data =
+
+      await res.json();
+
+
+
+    const t =
+
+      data.current.temperature_2m;
+
+
+
+    const w =
+
+      data.current.wind_speed_10m;
+
+
+
+    el.innerHTML =
+
+      `
+
+      <div style="color:#8dffb6;font-size:1rem;">
+
+        🌤 Seattle
+
+      </div>
+
+
+
+      <div style="font-size:1.4rem;color:white;">
+
+        ${t}°C
+
+      </div>
+
+
+
+      <div style="font-size:0.8rem;color:#aaa;">
+
+        wind ${w} km/h
+
+      </div>
+
+      `;
+
+
+
+  }catch(err){
+
+
+
+    el.innerHTML =
+
+      "Weather failed";
+
+
+
+    console.error(err);
+
+
+
+  }
+
+}
+
+
+
+loadWeather();
+
+setInterval(loadWeather, 300000);
+
+</script>
+
+      
+    </div>
+
+    <div class="linkChips">
+    <hr>
+    <a target="_blank" href="https://drive.google.com/drive/my-drive">Drive</a>
+    <hr>
+    <a target="_blank" href="https://docs.google.com/spreadsheets/d/1BTHUZrStg1hBOIsSjwoq2YX8Ce3lUvUHz1LtGKxIe0I/edit?gid=544641180#gid=544641180">pantry</a>
+    <a target="_blank" href="https://docs.google.com/spreadsheets/d/1nLVzuT0KBmBmUU_ERHEM8WwCVQsPi2bmr1Gy-Pn0Cd8/edit?gid=174783765#gid=174783765">receipts-master</a>
+
+    <hr>
+    <a target="_blank" href="https://www.amazon.com/">Amazon</a>
+    <a target="_blank" href="https://www.gmail.com">Gmail</a>
+    <a target="_blank" href="https://github.com/">GitHub</a>
+    <a target="_blank" href="https://seattle.craigslist.org/">craigslist</a>
+    <a target="_blank" href="https://www.facebook.com/">Facebook</a>
+    <hr>
+    <a target="_blank" href="https://www.navyband.navy.mil/">Navy Band</a>
+    <a target="_blank" href="https://www.cool.osd.mil/usn/index.html">Navy COOL</a>
+    <a target="_blank" href="https://studentaid.gov/fsa-id/sign-in/landing">FAFSA</a>
+<hr>
+    <a target="_blank" href="https://hendorism.github.io/musicnotes/MusicNotes2026/MusicNotes2026-0006-dinosaurio.html">Dinosaurio</a>
+    <a target="_blank" href="https://chatgpt.com/">chatGPT</a>
+    <hr>
+
+    <a target="_blank" href="https://myhealthchart.com/mychart/Authentication/Login">Optum MyChart</a>
+    <a target="_blank" href="https://www.ccmychart.org/wwmg/Authentication/Login?utm_source=chatgpt.com">Western_Washington_Medical_Group-MyChart</a>
+    <a target="_blank" href="https://www.seamar.org/mychart/index.html?utm_source=chatgpt.com">SeaMar MyChart</a>
+    
+    
+    
+    <hr>
+    <a target="_blank" href="https://becu.org/">BECU</a>
+    <a target="_blank" href="https://www.synchrony.com/amazon?utm_source=chatgpt.com">synchrony-amazon</a>
+    <hr>
+    <a target="_blank" href="https://www.biblegateway.com/versions/La-Biblia-de-las-Am%C3%A9ricas-LBLA/#booklist">Biblia</a>
+    <a target="_blank" href="http://www.gutenberg.org/files/13291/13291-h/13291-h.htm">Great Men</a>
+    <a target="_blank" href="https://www.wordproject.org/bibles/de/index.htm">Die Bibel</a>
+    <a target="_blank" href="http://www.gutenberg.org/files/51783/51783-h/51783-h.htm">Blazing World</a>
+    <hr>
+    <a target="_blank" href="https://hendorism.github.io/musicnotes/index.html">musicnotes</a>
+    <a target="_blank" href="https://everettmusicdojo.com/">Everett Music Dojo</a>
+    <hr>
+    <a target="_blank" rel="noopener noreferrer" href="https://imslp.org/" title="Explore public-domain sheet music and recordings">IMSLP</a>
+    <a target="_blank" rel="noopener noreferrer" href="https://musiclab.chromeexperiments.com/" title="Interactive music experiments and Song Maker">Music Lab</a>
+    <a target="_blank" rel="noopener noreferrer" href="https://radio.garden/" title="Explore live radio stations around the world">Radio Garden</a>
+    <a target="_blank" rel="noopener noreferrer" href="https://www.gutenberg.org/" title="Browse free classic books to read online or download">Gutenberg</a>
+    <hr>
+    <a target="_blank" href="https://support.apple.com/en-us/HT201236">Mac keys</a>
+    <a target="_blank" href="https://documents.blackmagicdesign.com/UserManuals/DaVinci-Resolve-16-Beginners-Guide.pdf">Resolve PDF</a>
+    <a target="_blank" href="https://docs.github.com/en/free-pro-team@latest/desktop/installing-and-configuring-github-desktop/keyboard-shortcuts">GitHub keys</a>
+    <a target="_blank" href="https://www.freecodecamp.org/">freecodecamp</a>
+    <hr>
+    <a target="_blank" href="https://acis.eoir.justice.gov/es/caseInformation">ACIS</a>
+
+    <hr>
+    
+<!-- Durham School Services / Summit School Services -->
+<a target="_blank" rel="noopener noreferrer" href="https://my.adp.com/">ADP Employee Login</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.adp.com/logins.aspx">ADP Login Help</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.adp.com/logins/adp-mobile-solutions.aspx">ADP Mobile Solutions</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.yourplanaccess.net/nwps/">NWPS</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.durhamschoolservices.com/">Durham School Services</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.durhamschoolservices.com/contact/">Durham HR Contact</a>
+<a target="_blank" rel="noopener noreferrer" href="https://docs.google.com/forms/d/e/1FAIpQLSf8UisZxxLbB8RxUjFRDCow5tQXQUnYrrmXiPvO9tz-a3VQKw/viewform">Durham Route Correction Form</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.busreport.com/">School Bus Safety Reporting</a>
+    <hr>
+
+<!-- Teamsters Union -->
+<a target="_blank" rel="noopener noreferrer" href="https://www.teamsters38.org/">Teamsters Local 38 - Everett</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.teamsters38.org/index.cfm?zone=%2Funionactive%2Fofficers.cfm">Teamsters Local 38 - Union Representatives</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.jc28.org/">Teamsters Joint Council 28</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.jc28.org/jc28-staff/">Teamsters Joint Council 28 - Staff</a>
+<a target="_blank" rel="noopener noreferrer" href="https://teamster.org/">International Brotherhood of Teamsters</a>
+<a target="_blank" rel="noopener noreferrer" href="https://teamster.org/2019/04/workers-durham-school-services-everett-wash-join-teamsters-local-38/">Durham Everett - Teamsters Unionization</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.nlrb.gov/case/19-RC-238232">Durham Everett - NLRB Union Certification</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.nlrb.gov/">National Labor Relations Board</a>
+    <hr>
+
+<!-- Washington State Employment and Benefits -->
+<a target="_blank" rel="noopener noreferrer" href="https://secure.esd.wa.gov/home/">Washington Unemployment eServices</a>
+<a target="_blank" rel="noopener noreferrer" href="https://secure.lni.wa.gov/home/">Washington L&I Claims Login</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.lni.wa.gov/claims/for-workers/check-the-status-of-my-claim">L&I Claim Status</a>
+<a target="_blank" rel="noopener noreferrer" href="https://paidleave.wa.gov/">Washington Paid Family and Medical Leave</a>
+<a target="_blank" rel="noopener noreferrer" href="https://secureaccess.wa.gov/">SecureAccess Washington</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.worksourcewa.com/">WorkSource Washington</a>
+    <hr>
+
+<!-- Immigration -->
+<a target="_blank" rel="noopener noreferrer" href="https://checkin.ice.gov/fos">ICE Check-In Appointment Lookup</a>
+<a target="_blank" rel="noopener noreferrer" href="https://www.ice.gov/check-in">ICE Check-In Information</a>
+
+
+    <hr>
+    
+<a target="_blank" rel="noopener noreferrer" href="https://www.nwps401k.com/">Northwest Plan Services - Alternative 401(k) Login</a>
+
+<a target="_blank" rel="noopener noreferrer" href="https://secure.bswift.com/default.aspx?abbrev=benefitscenter">Benefits Center - Unverified Durham Affiliation</a>
+
+<a target="_blank" rel="noopener noreferrer" href="https://www.ice.gov/check-in">ICE Check-In - Official Website</a>
+<a target="_blank" rel="noopener noreferrer" href="https://portal.ice.gov/ocoa">ICE COCA Portal</a>
+
+<hr>
+<!-- Games -->
+<a target="_blank" rel="noopener noreferrer" href="../school-bus-derby/school_bus_derby_v20240715.html">School Bus Derby</a>
+<a target="_blank" rel="noopener noreferrer" href="https://hendorism.github.io/musicnotes/MusicNotes2026/MusicNotes2026-0006-dinosaurio.html?v=20260701-blue-screen-fix">Music Notes - Dinosaurio</a>
+<hr>
+
+<ul>
+  <li><a href="https://poki.com">Poki</a></li>
+  <li><a href="https://www.crazygames.com">CrazyGames</a></li>
+  <li><a href="https://www.coolmathgames.com">Coolmath Games</a></li>
+  <li><a href="https://www.addictinggames.com">Addicting Games</a></li>
+  <li><a href="https://armorgames.com">Armor Games</a></li>
+  <li><a href="https://www.newgrounds.com/games">Newgrounds</a></li>
+  <li><a href="https://www.kongregate.com">Kongregate</a></li>
+  <li><a href="https://www.y8.com">Y8 Games</a></li>
+  <li><a href="https://www.friv.com">Friv</a></li>
+  <li><a href="https://www.247games.com">247 Games</a></li>
+  <li><a href="https://flashpointarchive.org">Flashpoint Archive</a></li>
+</ul>
+
+
+
+
+    </div>
+
+  </div>
+
+  <!-- CLOCK -->
+  <div id="time"></div>
+
+</div>
+
+
+
+
+
+
+<form id="googleSearch" role="search" action="https://www.google.com/search" method="get" target="_blank" rel="noopener noreferrer">
+  <div class="google-search-field">
+    <input id="googleQuery" type="search" name="q" role="combobox" aria-label="Search Google" aria-autocomplete="list" aria-expanded="false" aria-controls="googleSuggestions" aria-describedby="googleSearchStatus" placeholder="Search Google…" autocomplete="off" autofocus required>
+    <ul id="googleSuggestions" role="listbox" aria-label="Google search suggestions" hidden></ul>
+    <span id="googleSearchStatus" class="search-status" role="status" aria-live="polite"></span>
+  </div>
+  <button type="submit">Search</button>
+</form>
+<script src="search-suggestions.js"></script>
+<!-- ===== DASHBOARD ===== -->
+
+
+
+<div id="dashboard">
+
+
+
+  <!-- ===== LEFT COLUMN ===== -->
+
+
+
+  <div>
+
+  
+
+    <!-- ECONOMIC INDICATORS -->
+    <div class="panel">
+
+      <h2>Economic Indicators</h2>
+
+      <p class="indicator-help">Hover, focus, or tap an indicator to learn what it means.</p>
+      <table class="indicator-table" aria-label="Economic indicators and market metrics">
+        <thead><tr><th>Indicator</th><th>Value</th><th>As of</th></tr></thead>
+        <tbody id="economicRows"></tbody>
+      </table>
+      <div class="indicator-meta"><span id="indicatorUpdated">Updating...</span></div>
+      <button id="refreshIndicators" class="compact-button" type="button">Refresh</button>
+      <p class="indicator-help">Market feeds checked every 6 hours; observations may be daily, monthly, or quarterly. RSI and Buffett use dated snapshots; check the observation dates.</p>
+      <p class="indicator-help"><a href="https://convextrade.com" target="_blank" rel="noopener noreferrer">Data by Convex</a> · <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">ExchangeRate-API</a> · FRED / Federal Reserve · Yahoo Finance</p>
+    </div>
+
+    <div class="panel" id="issPanel">
+      <h2>International Space Station</h2>
+      <p class="indicator-help">Live orbital position · display updates twice per second</p>
+      <dl class="iss-coordinates"><dt>Latitude</dt><dd id="issLatitude">Loading...</dd><dt>Longitude</dt><dd id="issLongitude">Loading...</dd></dl>
+      <p id="issDetails" class="indicator-help"></p>
+      <p id="issStatus" class="indicator-help" role="status">Connecting to orbital feed...</p>
+      <a id="issMap" href="https://wheretheiss.at/" target="_blank" rel="noopener noreferrer">View location on map ↗</a>
+      <p class="indicator-help"><a href="https://wheretheiss.at/w/developer" target="_blank" rel="noopener noreferrer">Where the ISS at?</a> orbital predictions; interpolated at 2 Hz. Feed refreshed every 5 seconds.</p>
+    </div>
+
+  <!-- SOUNDCLOUD PLAYER -->
+  <div class="panel">
+    <h2>SoundCloud</h2>
+    <iframe
+      id="soundcloudPlayer"
+      title="SoundCloud player"
+      width="100%"
+      height="166"
+      scrolling="no"
+      allow="autoplay"
+      style="display:block;border:0;border-radius:12px;"
+      src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Faaron-dull&amp;color=%2333cc76&amp;auto_play=false&amp;show_comments=false&amp;show_user=true&amp;show_artwork=false&amp;visual=false&amp;show_playcount=false">
+    </iframe>
+    <div style="display:flex;gap:8px;">
+      <button id="soundcloudBack" class="compact-button" type="button" disabled aria-label="Play previous track">← Back</button>
+      <button id="soundcloudForward" class="compact-button" type="button" disabled aria-label="Play a random track">Forward →</button>
+    </div>
+    <div id="soundcloudStatus" role="status" style="margin-top:8px;font-size:0.7rem;color:#aaa;">Loading tracks…</div>
+    <a href="https://soundcloud.com/aaron-dull" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:8px;font-size:0.78rem;">Aaron Dull on SoundCloud ↗</a>
+  </div>
+  <script src="https://w.soundcloud.com/player/api.js"></script>
+  <script>
+  (() => {
+    const back = document.getElementById("soundcloudBack");
+    const forward = document.getElementById("soundcloudForward");
+    const status = document.getElementById("soundcloudStatus");
+    if(!window.SC || !SC.Widget){
+      status.textContent = "Player unavailable. Open SoundCloud using the link below.";
+      return;
+    }
+    const player = SC.Widget("soundcloudPlayer");
+    const history = [];
+    let trackCount = 0;
+
+    player.bind(SC.Widget.Events.READY, () => {
+      player.getSounds(sounds => {
+        trackCount = sounds.length;
+        forward.disabled = trackCount < 2;
+        status.textContent = trackCount > 1
+          ? "Forward picks a random track; Back retraces your skips."
+          : "More tracks are needed to shuffle.";
+      });
+    });
+    player.bind(SC.Widget.Events.ERROR, () => {
+      back.disabled = true;
+      forward.disabled = true;
+      status.textContent = "Player unavailable. Open SoundCloud using the link below.";
+    });
+    forward.addEventListener("click", () => {
+      player.getCurrentSoundIndex(current => {
+        // Pick any track except the current one with equal probability.
+        let next = Math.floor(Math.random() * (trackCount - 1));
+        if(next >= current) next++;
+        history.push(current);
+        back.disabled = false;
+        player.skip(next);
+        player.play();
+      });
+    });
+    back.addEventListener("click", () => {
+      if(!history.length) return;
+      player.skip(history.pop());
+      player.play();
+      back.disabled = history.length === 0;
+    });
+  })();
+  </script>
+  <!-- GLOBAL NEWS AI BRIEF -->
+
+
+
+<div class="panel">
+
+
+
+  <h2>Global Intelligence Brief</h2>
+
+
+
+  <div id="aiBrief"
+
+    style="
+
+      line-height:1.5;
+
+      color:#ddd;
+
+      font-size:15px;
+
+      min-height:180px;
+
+      white-space:pre-wrap;
+
+    ">
+
+    Loading geopolitical brief...
+
+  </div>
+
+
+
+  <button onclick="loadGlobalBrief()">
+
+    Refresh Brief
+
+  </button>
+
+
+
+</div>
+
+
+
+
+
+
+
+  </div>
+
+  <!-- ===== RIGHT COLUMN ===== -->
+
+
+
+  <div>
+
+
+
+    <!-- TRADING VIEW -->
+    <div class="panel">
+
+
+      <h2>Markets</h2>
+
+
+
+      <div class="chart-wrap">
+
+
+
+        <!-- TradingView Widget BEGIN -->
+
+
+
+        <div class="tradingview-widget-container">
+
+
+
+          <div class="tradingview-widget-container__widget"></div>
+
+
+
+          <script
+
+            type="text/javascript"
+
+            src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"
+
+            async>
+
+          {
+
+            "width": "100%",
+
+            "height": "610",
+
+            "symbol": "NASDAQ:AAPL",
+
+            "interval": "D",
+
+            "timezone": "Etc/UTC",
+
+            "theme": "dark",
+
+            "style": "1",
+
+            "locale": "en",
+
+            "allow_symbol_change": true,
+
+            "support_host": "https://www.tradingview.com"
+
+          }
+
+          </script>
+
+
+
+        </div>
+
+
+
+        <!-- TradingView Widget END -->
+
+
+
+      </div>
+
+
+
+    </div>
+
+    
+
+
+
+  </div>
+
+  
+
+  <!-- FACEBOOK WIDGET -->
+
+
+
+<div class="panel">
+
+
+
+  <h2>Facebook Updates</h2>
+
+
+
+  <div id="fb-root"></div>
+
+
+
+  <script async defer crossorigin="anonymous"
+
+    src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v23.0">
+
+  </script>
+
+
+
+  <div class="fb-page"
+
+    data-href="https://www.facebook.com/hendorism"
+
+    data-tabs="timeline"
+
+    data-width="500"
+
+    data-height="700"
+
+    data-small-header="false"
+
+    data-adapt-container-width="true"
+
+    data-hide-cover="false"
+
+    data-show-facepile="true">
+
+
+
+    <blockquote
+
+      cite="https://www.facebook.com/hendorism"
+
+      class="fb-xfbml-parse-ignore">
+
+
+
+      <a href="https://www.facebook.com/hendorism">
+
+        Facebook
+
+      </a>
+
+      
+
+      
+
+
+
+    </blockquote>
+
+
+
+  </div>
+
+  
+
+  <!-- SOCIAL FEED DASHBOARD -->
+
+
+
+<div class="panel social">
+
+
+
+  <h2>Social Feed</h2>
+
+
+
+  <!-- FACEBOOK -->
+
+  <div class="social-box">
+
+
+
+    <div class="social-title">Facebook</div>
+
+
+
+    <div id="fb-root"></div>
+
+
+
+    <script async defer crossorigin="anonymous"
+
+      src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v23.0">
+
+    </script>
+
+
+
+    <div class="fb-page"
+
+      data-href="https://www.facebook.com/YOUR_PAGE_HERE"
+
+      data-tabs="timeline"
+
+      data-height="260"
+
+      data-small-header="true"
+
+      data-adapt-container-width="true"
+
+      data-hide-cover="true"
+
+      data-show-facepile="false">
+
+    </div>
+
+
+
+  </div>
+
+
+
+  <!-- YOUTUBE -->
+
+  <div class="social-box">
+
+
+
+    <div class="social-title">YouTube</div>
+
+
+
+    <iframe
+
+      src="https://www.youtube.com/embed/dBfIHLeu_WI"
+
+      title="YouTube"
+
+      allowfullscreen>
+
+    </iframe>
+
+
+
+  </div>
+
+
+
+  <!-- YOUR NOTES / STATUS -->
+
+  <div class="social-box">
+
+
+
+    <div class="social-title">Live Notes</div>
+
+
+
+    <ul id="liveNotes">
+
+      <li>Dashboard online</li>
+
+      <li>RV system stable</li>
+
+      <li>Music projects active</li>
+
+    </ul>
+
+
+
+  </div>
+
+
+
+</div>
+
+
+
+</div>
+
+</div>
+
+
+<div id="cliPanel" class="panel">
+
+
+
+  <h2>Command Line</h2>
+
+
+
+  <div id="cliOutput"
+
+    style="
+
+      background:#000;
+
+      padding:10px;
+
+      height:220px;
+
+      overflow:auto;
+
+      border-radius:10px;
+
+      font-size:14px;
+
+      margin-bottom:10px;
+
+    ">
+
+    > CLI ready<br>
+
+  </div>
+
+
+
+  <input id="cliInput"
+
+    placeholder="type command... (help)"
+
+    style="
+
+      width:100%;
+
+      padding:10px;
+
+      border-radius:10px;
+
+      border:1px solid #333;
+
+      background:#111;
+
+      color:#33cc76;
+
+      font-family:monospace;
+
+    ">
+
+
+
+</div>
+
+
+
+<!-- ===== CLOCK ===== -->
+
+
+
+<script>
+
+
+
+function checkTime(i){
+
+
+
+  if(i < 10){
+
+    i = "0" + i;
+
+  }
+
+
+
+  return i;
+
+}
+
+
+
+function startTime(){
+
+
+
+  const today = new Date();
+
+
+
+  let h = today.getHours();
+
+  let m = checkTime(today.getMinutes());
+
+  let s = checkTime(today.getSeconds());
+
+
+
+  document.getElementById("time").innerHTML =
+
+    h + ":" + m + ":" + s;
+
+
+
+  setTimeout(startTime,500);
+
+}
+
+
+
+startTime();
+
+
+
+</script>
+
+
+
+<script src="indicators.js"></script>
+
+<script>
+
+
+
+const out =
+
+  document.getElementById("cliOutput");
+
+
+
+const input =
+
+  document.getElementById("cliInput");
+
+
+
+function log(msg){
+
+  out.innerHTML += msg + "<br>";
+
+  out.scrollTop = out.scrollHeight;
+
+}
+
+
+
+/* ===== COMMANDS ===== */
+
+
+
+const commands = {
+
+
+
+  help(){
+
+    return `
+
+commands:
+
+- help
+
+- time
+
+- eval <js>
+
+- get <id>
+
+- set <id> <value>
+
+- save <key> <value>
+
+- load <key>
+
+- clear
+
+- download <filename> <content>
+
+    `;
+
+  },
+
+
+
+  time(){
+
+    return new Date().toString();
+
+  },
+
+
+
+  eval(args){
+
+    try{
+
+      return eval(args.join(" "));
+
+    }catch(e){
+
+      return "error: " + e.message;
+
+    }
+
+  },
+
+
+
+  get(args){
+
+    const el =
+
+      document.getElementById(args[0]);
+
+
+
+    return el
+
+      ? el.innerText || el.value || "found"
+
+      : "not found";
+
+  },
+
+
+
+  set(args){
+
+    const el =
+
+      document.getElementById(args[0]);
+
+
+
+    if(!el) return "not found";
+
+
+
+    el.innerText = args.slice(1).join(" ");
+
+
+
+    return "updated";
+
+  },
+
+
+
+  save(args){
+
+    localStorage.setItem(args[0], args.slice(1).join(" "));
+
+    return "saved to localStorage";
+
+  },
+
+
+
+  load(args){
+
+    return localStorage.getItem(args[0]) || "null";
+
+  },
+
+
+
+  clear(){
+
+    out.innerHTML = "";
+
+    return "cleared";
+
+  },
+
+
+
+  download(args){
+
+
+
+    const filename = args[0];
+
+    const content = args.slice(1).join(" ");
+
+
+
+    const blob =
+
+      new Blob([content],
+
+      {type:"text/plain"});
+
+
+
+    const url =
+
+      URL.createObjectURL(blob);
+
+
+
+    const a =
+
+      document.createElement("a");
+
+
+
+    a.href = url;
+
+    a.download = filename;
+
+
+
+    a.click();
+
+
+
+    URL.revokeObjectURL(url);
+
+
+
+    return "download started";
+
+  }
+
+
+
+};
+
+
+
+/* ===== PARSER ===== */
+
+
+
+function runCommand(cmdLine){
+
+
+
+  const parts =
+
+    cmdLine.trim().split(" ");
+
+
+
+  const cmd =
+
+    parts[0];
+
+
+
+  const args =
+
+    parts.slice(1);
+
+
+
+  if(commands[cmd]){
+
+    return commands[cmd](args);
+
+  }
+
+
+
+  return "unknown command";
+
+
+
+}
+
+
+
+/* ===== INPUT HANDLER ===== */
+
+
+
+input.addEventListener("keydown", e => {
+
+
+
+  if(e.key !== "Enter") return;
+
+
+
+  const cmd =
+
+    input.value;
+
+
+
+  log("> " + cmd);
+
+
+
+  const result =
+
+    runCommand(cmd);
+
+
+
+  log(result);
+
+
+
+  input.value = "";
+
+
+
+});
+
+
+
+log("CLI loaded. type 'help'");
+
+
+
+</script>
+
+
+
+
+
+<script>
+
+const musicHistoryBriefs = [
+  "Ancient bone flutes remind us that music notation arrived long after music-making itself. Before staffs, clefs, and chord symbols, players learned through breath, memory, repetition, and ritual. That is still part of musicianship today: notation is powerful, but the ear and body always get there first.",
+  "Bach's fugues are often described as mathematical, but they are also dramatic little arguments. A subject enters, gets contradicted, squeezed, stretched, hidden, and finally made inevitable. Learning one is less like decoding a museum piece and more like watching a musical idea survive pressure.",
+  "The blues changed modern harmony by making pitch negotiable. Blue notes live between piano keys, which means expressive tuning can matter as much as the written note. That is a deep lesson for classical players too: intonation is not only correctness, it is rhetoric.",
+  "Early synthesizers did not simply imitate orchestras. They made musicians think of sound as architecture: envelopes, filters, oscillators, voltage, and time. That mindset connects surprisingly well to acoustic playing, where tone also comes from shaping attack, resonance, decay, and color."
+];
+
+function loadGlobalBrief(){
+  const el =
+    document.getElementById("aiBrief");
+
+  const index =
+    Math.floor(Math.random() * musicHistoryBriefs.length);
+
+  el.innerHTML =
+    musicHistoryBriefs[index];
+}
+
+loadGlobalBrief();
+
+setInterval(
+  loadGlobalBrief,
+  3600000
+);
+
+</script>
+</body>
+
+</html>
