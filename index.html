@@ -784,6 +784,25 @@ tr:hover {
         max-height: 320px;
     }
 }
+
+.music-platforms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: 18px;
+    margin-top: 18px;
+    text-align: center;
+}
+.music-platforms > div { display: grid; grid-template-rows: 1fr auto; gap: 10px; }
+.music-platforms .featured-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 14px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.music-platforms small { line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -811,11 +830,15 @@ tr:hover {
             <h2>MusicNotes 4.0 Dinosaurio</h2>
             <p style="text-align: center;">Try the newest MusicNotes2026 dinosaurio build, with interactive notation practice in the latest experimental version.</p>
             <a class="featured-link" href="MusicNotes2026/MusicNotes2026-0006-dinosaurio.html?v=20260701-blue-screen-fix">Open MusicNotes2026 Dinosaurio</a>
-            <div style="margin-top: 18px; text-align: center;">
-                <a class="featured-link" href="MusicNotes2027/MusicNotes2027.apk" download style="max-width: 100%; box-sizing: border-box; white-space: normal;">
-                    Download MusicNotes2027 for Android
-                </a>
-                <small style="display: block; margin-top: 10px;">V10 &middot; APK &middot; Android 8.0 or newer</small>
+            <div class="music-platforms">
+                <div>
+                    <a class="featured-link" href="MusicNotes2027/MusicNotes2027.apk" download>Download MusicNotes2027 for Android</a>
+                    <small>V10 &middot; APK &middot; Android 8.0 or newer</small>
+                </div>
+                <div>
+                    <a class="featured-link" href="MusicNotes2027/MusicNotes2027-iOS/MusicNotes/index.html">Open MusicNotes2027 for iPhone &amp; iPad</a>
+                    <small>Web app &middot; In Safari, tap Share &rarr; Add to Home Screen</small>
+                </div>
             </div>
         </div>
 
