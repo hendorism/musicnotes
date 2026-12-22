@@ -1,0 +1,39 @@
+name: MusicNotes iOS build
+on:
+  push:
+    branches: [codex/musicnotes-ios-build]
+    paths:
+      - 'MusicNotes2027/MusicNotes2027-iOS/**'
+      - '.github/workflows/musicnotes-ios.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: MusicNotes2027/MusicNotes2027-iOS
+      - name: Compile iPhone and iPad release without distribution signing
+        working-directory: MusicNotes2027/MusicNotes2027-iOS
+        run: |
+          set -eo pipefail
+          xcodebuild -version
+          xcodebuild -project MusicNotes2027.xcodeproj -scheme MusicNotes -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/MusicNotes" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          cd "$RUNNER_TEMP/MusicNotes/Build/Products/Release-iphoneos"
+          test -f MusicNotes.app/index.html
+          grep -q 'Saved scores' MusicNotes.app/index.html
+          lipo -verify_arch arm64 MusicNotes.app/MusicNotes
+          plutil -p MusicNotes.app/Info.plist
+          mkdir Payload
+          cp -R MusicNotes.app Payload/
+          ditto -c -k --keepParent Payload "$GITHUB_WORKSPACE/MusicNotes-unsigned.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MusicNotes-unsigned-device-build
+          path: MusicNotes-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14

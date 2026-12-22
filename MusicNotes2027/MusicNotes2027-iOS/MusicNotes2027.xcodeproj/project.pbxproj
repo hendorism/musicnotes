@@ -306,7 +306,7 @@
 				<key>INFOPLIST_KEY_UIUserInterfaceStyle</key>
 				<string>Dark</string>
 				<key>MARKETING_VERSION</key>
-				<string>2027.10</string>
+				<string>2027.10.1</string>
 				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
 				<string>com.musicnotes2027.keyboard</string>
 				<key>PRODUCT_NAME</key>
@@ -346,7 +346,7 @@
 				<key>INFOPLIST_KEY_UIUserInterfaceStyle</key>
 				<string>Dark</string>
 				<key>MARKETING_VERSION</key>
-				<string>2027.10</string>
+				<string>2027.10.1</string>
 				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
 				<string>com.musicnotes2027.keyboard</string>
 				<key>PRODUCT_NAME</key>
