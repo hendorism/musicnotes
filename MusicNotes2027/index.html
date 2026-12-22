@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MusicNotes versions and downloads | Everett Music Dojo</title>
+    <link
+      rel="icon"
+      href="MusicNotes2027-iOS/MusicNotes/Assets.xcassets/AppIcon.appiconset/Icon.png"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --cyan: #60eefb;
+        --acid: #caff68;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 10% 0, #381943, transparent 48%),
+          radial-gradient(ellipse at 95% 15%, #09324a, transparent 45%), #0b0919;
+        color: #f9f7ff;
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      main,
+      nav {
+        width: min(940px, 92%);
+        margin: auto;
+      }
+      nav,
+      li,
+      li div,
+      .release {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      nav {
+        padding: 22px 0;
+        border-bottom: 1px solid #ffffff26;
+        font-size: 0.9rem;
+      }
+      a {
+        color: var(--cyan);
+        text-underline-offset: 4px;
+      }
+      nav a {
+        text-decoration: none;
+        font-weight: 650;
+      }
+      a:hover,
+      a:focus-visible {
+        color: var(--acid);
+      }
+      header {
+        padding: 32px 0 22px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(2.05rem, 7.7vw, 4.6rem);
+        letter-spacing: -0.055em;
+        line-height: 1.15;
+      }
+      h1 span {
+        color: var(--cyan);
+      }
+      p {
+        color: #d7d6ea;
+        max-width: 72ch;
+        margin-top: 12px;
+      }
+      .release {
+        justify-content: flex-start;
+        margin-top: 15px;
+        font-size: 0.92rem;
+      }
+      .release b {
+        border-radius: 20px;
+        padding: 4px 13px;
+        color: #142507;
+        background: var(--acid);
+      }
+      .music-platforms {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-auto-rows: 1fr;
+        gap: 12px;
+      }
+      .music-platforms a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        min-height: 118px;
+        padding: 12px 6px;
+        box-sizing: border-box;
+        background: #120f29;
+        color: white;
+        text-align: center;
+        text-decoration: none;
+        text-shadow: none;
+        border: 1px solid var(--cyan);
+        border-radius: 9px;
+        font:
+          700 1.15rem/1.2 "Baloo 2",
+          system-ui,
+          sans-serif;
+      }
+      .music-platforms a:hover,
+      .music-platforms a:focus-visible {
+        background: #27204a;
+        border-color: var(--acid);
+        box-shadow: inset 0 0 0 1px var(--acid);
+      }
+      .music-platforms svg {
+        width: 26px;
+        height: 26px;
+        color: var(--cyan);
+      }
+      .music-platforms small {
+        font:
+          500 0.85rem/1.35 system-ui,
+          sans-serif;
+        color: #d5d4f0;
+      }
+
+      .music-platforms a {
+        text-decoration: none;
+        background: #100e25d9;
+      }
+      .notes {
+        font-size: 0.91rem;
+        margin: 18px 0 34px;
+        padding-left: 16px;
+        border-left: 3px solid #9563d7;
+      }
+      .notes p {
+        margin: 6px 0;
+        max-width: none;
+      }
+      h2 {
+        font-size: 1.55rem;
+        letter-spacing: -0.03em;
+      }
+      ul {
+        list-style: none;
+        margin: 12px 0 0;
+        padding: 0 0 50px;
+      }
+      li {
+        border-top: 1px solid #ffffff25;
+        padding: 16px 0;
+      }
+      li div {
+        justify-content: flex-start;
+        gap: 18px;
+        font-size: 0.93rem;
+      }
+      @media (max-width: 760px) {
+        .music-platforms {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 9px;
+        }
+        .music-platforms a {
+          font-size: 1rem;
+        }
+        li {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 5px;
+        }
+        header {
+          padding-top: 24px;
+        }
+      }
+      @media (max-width: 340px) {
+        .music-platforms {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <a href="../">← Everett Music Dojo</a
+      ><a href="#versions">Earlier versions ↓</a>
+    </nav>
+    <main>
+      <header>
+        <h1>MusicNotes<span>2027</span></h1>
+        <div class="release"><b>Latest</b> Version 2027.10.1</div>
+        <p>
+          Write and play sheet music, save editable scores and export MIDI, WAV
+          or MusicXML. Open a saved score to keep composing where you left off.
+        </p>
+      </header>
+      <div class="music-platforms">
+        <a href="MusicNotes2027-v10.html">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <ellipse cx="12" cy="12" rx="4" ry="10" />
+            <path d="M2 12h20" />
+          </svg>
+          Web
+          <small>Open in browser</small>
+        </a>
+        <a href="MusicNotes2027.apk" download>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M3 15a9 9 0 0 1 18 0ZM7 7 5 4m12 3 2-3M8 11h.2m7.6 0h.2M4 19h16"
+            />
+          </svg>
+          Android
+          <small>Download signed APK</small>
+        </a>
+        <a href="MusicNotes2027-iOS/MusicNotes/index.html">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="6" y="2" width="12" height="20" rx="3" />
+            <path d="M10 5h4m-3 14h2" />
+          </svg>
+          iPhone &amp; iPad
+          <small>Open iOS web app</small>
+        </a>
+        <a href="downloads/MusicNotes_2027.10.1_x64-setup.exe" download>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 5 21 2v20L3 19ZM11 4v16M3 12h18" />
+          </svg>
+          Windows
+          <small>Download x64 installer</small>
+        </a>
+        <a href="MusicNotes2027-v10.html">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="3" width="18" height="14" rx="2" />
+            <path d="M3 13h18M12 17v4m-4 0h8" />
+          </svg>
+          Mac
+          <small>Open web app</small>
+        </a>
+        <a href="downloads/MusicNotes2027-2027.10.1.exe" download>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5" />
+          </svg>
+          Windows Portable
+          <small>Download x64 EXE</small>
+        </a>
+      </div>
+      <div class="notes">
+        <p>
+          <strong>Phones and tablets</strong> · Tap Save to keep a score on this
+          device. In Saved scores, tap ••• and choose Export to back it up as a
+          .musicnotes file.
+        </p>
+        <p>
+          <strong>iPhone, iPad and Mac</strong> · Use the web app. On iPhone or
+          iPad, open in Safari and tap Share → Add to Home Screen.
+        </p>
+        <p>
+          <strong>Windows</strong> · Both x64 downloads are unsigned and may
+          trigger a SmartScreen warning. Android requires 8.0 or newer.
+        </p>
+        <p>
+          <a
+            href="MusicNotes2027-v10.html"
+            download="MusicNotes2027-2027.10.1.html"
+            >Download the current web editor (HTML)</a
+          >
+        </p>
+      </div>
+      <h2 id="versions">Earlier versions</h2>
+      <ul>
+        <li>
+          <strong>2027.10.0 · Windows</strong>
+          <div>
+            <a href="downloads/MusicNotes_2027.10.0_x64-setup.exe" download
+              >Installer</a
+            ><a href="downloads/MusicNotes2027.exe" download>Portable EXE</a>
+          </div>
+        </li>
+        <li>
+          <strong>2027.10 · Android</strong>
+          <div>
+            <a href="downloads/MusicNotes2027-2027.10.apk" download
+              >Download APK</a
+            >
+          </div>
+        </li>
+        <li>
+          <strong>V10 original</strong>
+          <div>
+            <a href="downloads/MusicNotes2027-v10-original.html">Open</a
+            ><a href="downloads/MusicNotes2027-v10-original.html" download
+              >Download HTML</a
+            >
+          </div>
+        </li>
+        <li>
+          <strong>V9</strong>
+          <div>
+            <a href="MusicNotes2027-v9.html">Open</a
+            ><a href="MusicNotes2027-v9.html" download>Download HTML</a>
+          </div>
+        </li>
+        <li>
+          <strong>V8</strong>
+          <div>
+            <a href="MusicNotes2027-v8.html">Open</a
+            ><a href="MusicNotes2027-v8.html" download>Download HTML</a>
+          </div>
+        </li>
+        <li>
+          <strong>V7</strong>
+          <div>
+            <a href="MusicNotes2027-v7.html">Open</a
+            ><a href="MusicNotes2027-v7.html" download>Download HTML</a>
+          </div>
+        </li>
+        <li>
+          <strong>MusicNotes2026 · Dinosaurio</strong>
+          <div>
+            <a href="../MusicNotes2026/MusicNotes2026-0006-dinosaurio.html"
+              >Open</a
+            ><a
+              href="../MusicNotes2026/MusicNotes2026-0006-dinosaurio.html"
+              download
+              >Download HTML</a
+            >
+          </div>
+        </li>
+      </ul>
+    </main>
+  </body>
+</html>

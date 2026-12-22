@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=auto"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="MusicNotes" />
+    <link rel="apple-touch-icon" href="Icon.png" />
+    <title>MusicNotes2027</title>
+    <link rel="stylesheet" href="editor.css" />
+  </head>
+  <body>
+    <main id="pane">
+      <header>
+        <div>
+          <b id="documentTitle">MusicNotes2027</b>
+          <div id="status"></div>
+        </div>
+        <nav id="fileActions" aria-label="Score files">
+          <button id="newScore" class="desktopAction">New</button>
+          <button id="openScore" class="desktopAction">Open</button>
+          <button id="scores">Saved scores</button>
+          <button id="saveScore">Save</button>
+          <button id="moreScore" aria-label="Score options">•••</button>
+          <button id="show">Keyboard</button>
+        </nav>
+      </header>
+      <div id="score" tabindex="0" aria-label="Music staff editor"></div>
+    </main>
+    <section id="kb">
+      <div class="row" id="tools"></div>
+      <div class="row" id="sigs"></div>
+      <div class="row" id="pitches"></div>
+      <div class="row" id="rhythm"></div>
+      <div class="row" id="bottom"></div>
+    </section>
+    <div id="synth" hidden></div>
+    <dialog id="library" aria-labelledby="libraryTitle">
+      <div class="libTop">
+        <h2 id="libraryTitle">Saved scores</h2>
+        <button id="exitLibrary">Done</button>
+      </div>
+      <div class="libTop" id="libraryActions">
+        <button id="libraryNew">+ New</button
+        ><button id="libraryOpen">Open file</button
+        ><button id="selectScores">Select</button>
+      </div>
+      <div class="libTop" id="selectionActions" hidden>
+        <strong id="selectedCount"></strong
+        ><button id="deleteScores">Delete</button
+        ><button id="cancelSelect">Cancel</button>
+      </div>
+      <label class="pathSwitch"
+        ><input type="checkbox" class="pathPref" /> Show full file paths</label
+      >
+      <div id="scoreList"></div>
+    </dialog>
+    <dialog id="sheet" aria-labelledby="sheetTitle">
+      <div class="libTop">
+        <h2 id="sheetTitle"></h2>
+        <button id="closeSheet" aria-label="Close">×</button>
+      </div>
+      <div id="sheetBody"></div>
+    </dialog>
+    <output id="notice" role="status" hidden></output>
+    <input id="fileInput" type="file" accept=".musicnotes,.json" hidden />
+    <script src="export.js"></script>
+    <script src="editor.js"></script>
+    <script src="library.js"></script>
+  </body>
+</html>

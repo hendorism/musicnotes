@@ -1,6 +1,6 @@
 # MusicNotes2027 for Android
 
-This standalone copy of MusicNotes2027-v10.html lives in app/src/main/assets/index.html. Edit that copy for Android. No server or network permission is required. Export before leaving the editor. Only zoom is persisted by V10.
+This standalone copy of MusicNotes2027-v10.html lives in app/src/main/assets/index.html. Edit the shared src directory and run npm run build from MusicNotes2027. No server or network permission is required. Save keeps named scores on this device. Export an editable .musicnotes backup before clearing app data.
 
 Open this directory in Android Studio with JDK 11, SDK platform 33 and build tools 33.0.2. The manifest targets API 36. Run gradlew.bat assembleDebug bundleRelease. If Maven cannot supply AAPT2, use the local SDK binary with the Gradle property android.aapt2FromMavenOverride.
 

@@ -1,0 +1,18 @@
+{
+  "name": "musicnotes2027",
+  "version": "2027.10.1",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test.mjs && node scripts/scores.test.mjs",
+    "tauri": "tauri",
+    "desktop": "tauri build --debug --no-bundle",
+    "dev": "tauri dev",
+    "watch": "node scripts/watch.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
+    "playwright-core": "1.56.1",
+    "prettier": "3.10.3"
+  }
+}

@@ -1,0 +1,19 @@
+[package]
+name = "musicnotes"
+version = "2027.10.1"
+edition = "2021"
+
+[lib]
+name = "musicnotes_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+
+[profile.dev]
+debug = 0

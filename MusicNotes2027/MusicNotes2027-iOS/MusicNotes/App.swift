@@ -27,6 +27,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 final class EditorController: UIViewController, WKNavigationDelegate, WKUIDelegate, UIDocumentPickerDelegate {
     private var exportDirectory: URL?
+    private weak var scoreEditor: WKWebView?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -37,6 +38,7 @@ final class EditorController: UIViewController, WKNavigationDelegate, WKUIDelega
         config.mediaTypesRequiringUserActionForPlayback = []
         config.userContentController.add(ScoreHandler(self), name: "saveScore")
         let editor = WKWebView(frame: .zero, configuration: config)
+        scoreEditor = editor
         editor.navigationDelegate = self
         editor.uiDelegate = self
         editor.isOpaque = false
@@ -100,9 +102,11 @@ final class EditorController: UIViewController, WKNavigationDelegate, WKUIDelega
     func save(_ body: Any) {
         guard presentedViewController == nil else { return }
         guard let payload = body as? [String: String], let name = payload["name"],
-              ["score.mid", "score.musicxml"].contains(name),
+              name == (name as NSString).lastPathComponent, name.count <= 132,
+              ["mid", "musicxml", "wav", "musicnotes"].contains((name as NSString).pathExtension),
               let encoded = payload["base64"], let data = Data(base64Encoded: encoded),
               !data.isEmpty else {
+            finishExport()
             showMessage("Could not read the score for export.")
             return
         }
@@ -121,14 +125,17 @@ final class EditorController: UIViewController, WKNavigationDelegate, WKUIDelega
         }
     }
 
-    private func finishExport() {
+    private func finishExport(_ url: URL? = nil) {
+        let result = url?.path ?? ""
+        scoreEditor?.callAsyncJavaScript("window.musicNotesFileResult?.(path, null)",
+            arguments: ["path": result], in: nil, in: .page, completionHandler: nil)
         if let directory = exportDirectory { try? FileManager.default.removeItem(at: directory) }
         exportDirectory = nil
     }
 
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { finishExport() }
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-        finishExport()
+        finishExport(urls.first)
     }
 }
 

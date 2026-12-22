@@ -793,47 +793,8 @@ tr:hover {
     text-transform: none;
     overflow-wrap: anywhere;
 }
-.music-platforms {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
-    gap: 12px;
-}
-.music-platforms a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    min-height: 118px;
-    padding: 12px 6px;
-    box-sizing: border-box;
-    background: #120f29;
-    color: white;
-    text-align: center;
-    text-decoration: none;
-    text-shadow: none;
-    border: 1px solid var(--cyan);
-    border-radius: 9px;
-    font: 700 1.15rem/1.2 'Baloo 2', system-ui, sans-serif;
-}
-.music-platforms a:hover, .music-platforms a:focus-visible {
-    background: #27204a;
-    border-color: var(--acid);
-    box-shadow: inset 0 0 0 1px var(--acid);
-}
-.music-platforms svg { width: 26px; height: 26px; color: var(--cyan); }
-.music-platforms small { font: 500 .85rem/1.35 system-ui, sans-serif; color: #d5d4f0; }
-.music-help { margin-top: 16px; font: .88rem/1.6 system-ui, sans-serif; text-align: center; }
-.music-help summary { cursor: pointer; color: var(--acid); padding: 8px; }
-.music-help a { display:inline-block; padding: 8px 10px; }
-@media (max-width: 760px) {
-    .music-platforms { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-    .music-platforms a { font-size: 1rem; }
-}
-@media (max-width: 340px) {
-    .music-platforms { grid-template-columns: minmax(0, 1fr); }
-}
+.featured-project {text-align:center}
+.featured-project .featured-link {max-width:100%;white-space:normal;font-weight:800}
 </style>
 </head>
 <body>
@@ -846,6 +807,7 @@ tr:hover {
         <span></span>
     </label>
     <nav class="site-menu" aria-label="Site menu">
+        <a href="MusicNotes2027/">MusicNotes</a>
         <a href="blog/">Blog</a>
         <a href="#">Lesson Portal (under construction)</a>
         <a href="#">Student Resources (under construction)</a>
@@ -858,49 +820,8 @@ tr:hover {
     <main>
         <div class="text-backdrop-div featured-project">
             <h2 class="music-title">MusicNotes2027</h2>
-            <div class="music-platforms">
-                <a href="MusicNotes2027/MusicNotes2027-v10.html">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
-                    Web
-                    <small>Open in browser</small>
-                </a>
-                <a href="MusicNotes2027/MusicNotes2027.apk" download>
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15a9 9 0 0 1 18 0ZM7 7 5 4m12 3 2-3M8 11h.2m7.6 0h.2M4 19h16"/></svg>
-                    Android
-                    <small>Download APK</small>
-                </a>
-                <a href="MusicNotes2027/MusicNotes2027-iOS/MusicNotes/index.html">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/></svg>
-                    iPhone &amp; iPad
-                    <small>Open iOS web app</small>
-                </a>
-                <a href="MusicNotes2027/downloads/MusicNotes_2027.10.0_x64-setup.exe" download>
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5 21 2v20L3 19ZM11 4v16M3 12h18"/></svg>
-                    Windows
-                    <small>Download installer</small>
-                </a>
-                <a href="MusicNotes2027/MusicNotes2027-v10.html">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M3 13h18M12 17v4m-4 0h8"/></svg>
-                    Mac
-                    <small>Open web app</small>
-                </a>
-                <a href="MusicNotes2027/downloads/MusicNotes2027.exe" download>
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>
-                    Windows Portable
-                    <small>Download EXE</small>
-                </a>
-            </div>
-            <div class="music-help">
-                Android requires 8.0 or newer. Both Windows x64 downloads are unsigned.<br>
-                On iPhone or iPad, open in Safari and tap Share &rarr; Add to Home Screen.
-                <details>
-                    <summary>Earlier MusicNotes versions</summary>
-                    <a href="MusicNotes2027/MusicNotes2027-v9.html">V9</a>
-                    <a href="MusicNotes2027/MusicNotes2027-v8.html">V8</a>
-                    <a href="MusicNotes2027/MusicNotes2027-v7.html">V7</a>
-                    <a href="MusicNotes2026/MusicNotes2026-0006-dinosaurio.html?v=20260701-blue-screen-fix">MusicNotes2026 Dinosaurio</a>
-                </details>
-            </div>
+            <p style="text-align:center;margin:0 auto 14px">Write, play and save sheet music on your phone or computer.</p>
+            <a class="featured-link" href="MusicNotes2027/">Open MusicNotes &amp; downloads &rarr;</a>
         </div>
 
         <div class="text-backdrop-div">

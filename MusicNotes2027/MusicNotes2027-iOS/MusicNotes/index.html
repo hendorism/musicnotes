@@ -1,117 +1,4165 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=auto"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MusicNotes"><link rel="apple-touch-icon" href="Assets.xcassets/AppIcon.appiconset/Icon.png"><title>MusicNotes2027</title><style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{height:100%;display:flex;flex-direction:column;background:#17181b;color:#eee;font:14px system-ui;--gap:4px;--h:clamp(34px,6.5vh,54px)}main{flex:1;min-height:0;overflow:auto;padding:10px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}#score{background:#fff;color:#17181b;border-radius:8px;padding:10px 4px;overflow:auto;min-height:150px;outline:none;touch-action:pan-x pan-y}#score svg{display:block}#kb{flex:none;background:#202124;padding:5px 4px max(5px,env(safe-area-inset-bottom));user-select:none}#kb[hidden]{display:none}.row{display:flex;gap:var(--gap);overflow-x:auto;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;margin-bottom:5px}.row::-webkit-scrollbar{display:none}button{font:inherit;color:inherit;border:0;background:#3c4043;border-radius:6px;cursor:pointer;box-shadow:0 2px #101113; -webkit-tap-highlight-color:transparent} .row button{flex:0 0 calc((100% - 9 * var(--gap))/10);height:var(--h);min-width:0;padding:0;display:grid;place-content:center;text-align:center;font-size:18px}button:active{filter:brightness(1.5)}button.active{background:#405d83;outline:2px solid #a8c7fa;outline-offset:-2px}.row .pitch{background:#e8eaed;color:#202124;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1}.row .pitch.c{background:#b9323c;color:white}.row .pitch.f{background:#245bb4;color:white}.pitch .acc{font-size:17px}.pitch .label{font-size:13px}.sig svg{width:100%;height:var(--h)}.small{font-size:11px!important}.caret{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}#status{font-size:12px;color:#bac5d4}#show{padding:7px 12px} .nav{display:flex;justify-content:center}.nav button{background:transparent;box-shadow:none;font-size:16px;width:100%;height:20px}.clef{font-family:'Noto Music','Bravura','Segoe UI Symbol','FreeSerif',serif} @media(max-height:450px){body{--h:32px}main{padding:4px}header{margin-bottom:3px}.row{margin-bottom:3px}.nav button{height:14px}}
-#score{touch-action:pan-x pan-y} .row .wide{flex-basis:calc((100% - 9 * var(--gap))/10 * 3 + 2 * var(--gap))} .rhythmGlyph{font-family:serif;font-size:23px} #zoomMenu{position:fixed;inset:auto 12px 35%;z-index:5;background:#303236;padding:15px;border-radius:10px;box-shadow:0 4px 30px #0009}#zoomMenu button{padding:10px;margin:4px} @media(max-height:450px){body{--h:27px}}#rhythm svg{width:100%;height:var(--h);max-width:44px} #bottom{overflow-x:hidden}#score{touch-action:none;user-select:none}#synth{display:flex;gap:8px;overflow-x:auto;padding:3px 0;align-items:center}#synth label{min-width:76px;font-size:10px;display:grid;gap:2px}#synth input{width:76px;accent-color:#a8c7fa}#synth select{background:#3c4043;color:white;border:0;padding:5px}.playglow{animation:shine .85s ease-in-out infinite alternate}@keyframes shine{from{opacity:.42}to{opacity:.95}}.rangehandle{cursor:ew-resize} @media(min-height:600px){body{--h:clamp(40px,6.5vh,58px)}} #synth{touch-action:pan-x}.synthbar{position:relative;flex:0 0 110px;height:var(--h);overflow:hidden;background:#25282e;border:1px solid #777;border-radius:7px;touch-action:none;box-shadow:inset 0 2px 4px #000a,0 2px #111}.synthfill{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ffffff80,transparent 45%,#0006),var(--tone);box-shadow:inset 0 1px 2px #fff8,2px 0 4px #0008}.synthtext{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:11px;font-weight:700;text-shadow:0 1px 3px #000;color:white;pointer-events:none}#bottom{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(2,var(--h));gap:4px}#bottom button{height:100%;width:100%}#bottom .wide{grid-column:3/6;grid-row:1/3}#bottom .up{grid-column:7;grid-row:1}#bottom .down{grid-column:7;grid-row:2}#bottom .left{grid-column:6;grid-row:2}#bottom .right{grid-column:8;grid-row:2}#bottom .delete{grid-column:10;grid-row:1/3}#bottom .hide{grid-column:9;grid-row:2}.rangehandle{filter:drop-shadow(0 2px 2px #0005)}.menu7{position:fixed;inset:20% 12px auto;background:#303236;color:white;padding:15px;border-radius:12px;z-index:20;box-shadow:0 8px 40px #000a}.menu7 button{padding:12px;margin:4px;min-width:42px}
-main{display:flex;flex-direction:column;overflow:hidden}header{flex:none}#score{flex:1;min-height:0;touch-action:none}#score svg{touch-action:none}#kb{max-height:72vh;overflow-y:auto}#synth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:visible;touch-action:none}#synth .synthbar{width:100%;min-width:0;height:var(--h);touch-action:none}#synth select{grid-column:1/-1;height:24px} .synthfill{pointer-events:none} @media(max-height:500px){body{--h:26px}#synth{grid-template-columns:repeat(7,minmax(0,1fr))}#synth select{grid-column:auto;height:var(--h);min-width:0}#kb{max-height:65vh}header{margin-bottom:2px}#score{padding:2px}}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=auto"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="MusicNotes" />
+    <link rel="apple-touch-icon" href="Assets.xcassets/AppIcon.appiconset/Icon.png" />
+    <title>MusicNotes2027</title>
+    <style>* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #17181b;
+  color: #eee;
+  font: 14px system-ui;
+  --gap: 4px;
+  --h: clamp(34px, 6.5vh, 54px);
+}
+main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+#score {
+  background: #fff;
+  color: #17181b;
+  border-radius: 8px;
+  padding: 10px 4px;
+  overflow: auto;
+  min-height: 150px;
+  outline: none;
+  touch-action: pan-x pan-y;
+}
+#score svg {
+  display: block;
+}
+#kb {
+  flex: none;
+  background: #202124;
+  padding: 5px 4px max(5px, env(safe-area-inset-bottom));
+  user-select: none;
+}
+#kb[hidden] {
+  display: none;
+}
+.row {
+  display: flex;
+  gap: var(--gap);
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  margin-bottom: 5px;
+}
+.row::-webkit-scrollbar {
+  display: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: #3c4043;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px #101113;
+  -webkit-tap-highlight-color: transparent;
+}
+.row button {
+  flex: 0 0 calc((100% - 9 * var(--gap)) / 10);
+  height: var(--h);
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: 18px;
+}
+button:active {
+  filter: brightness(1.5);
+}
+button.active {
+  background: #405d83;
+  outline: 2px solid #a8c7fa;
+  outline-offset: -2px;
+}
+.row .pitch {
+  background: #e8eaed;
+  color: #202124;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  line-height: 1;
+}
+.row .pitch.c {
+  background: #b9323c;
+  color: white;
+}
+.row .pitch.f {
+  background: #245bb4;
+  color: white;
+}
+.pitch .acc {
+  font-size: 17px;
+}
+.pitch .label {
+  font-size: 13px;
+}
+.sig svg {
+  width: 100%;
+  height: var(--h);
+}
+.small {
+  font-size: 11px !important;
+}
+.caret {
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+#status {
+  font-size: 12px;
+  color: #bac5d4;
+}
+#show {
+  padding: 7px 12px;
+}
+.nav {
+  display: flex;
+  justify-content: center;
+}
+.nav button {
+  background: transparent;
+  box-shadow: none;
+  font-size: 16px;
+  width: 100%;
+  height: 20px;
+}
+.clef {
+  font-family: "Noto Music", "Bravura", "Segoe UI Symbol", "FreeSerif", serif;
+}
+@media (max-height: 450px) {
+  body {
+    --h: 32px;
+  }
+  main {
+    padding: 4px;
+  }
+  header {
+    margin-bottom: 3px;
+  }
+  .row {
+    margin-bottom: 3px;
+  }
+  .nav button {
+    height: 14px;
+  }
+}
+#score {
+  touch-action: pan-x pan-y;
+}
+.row .wide {
+  flex-basis: calc((100% - 9 * var(--gap)) / 10 * 3 + 2 * var(--gap));
+}
+.rhythmGlyph {
+  font-family: serif;
+  font-size: 23px;
+}
+#zoomMenu {
+  position: fixed;
+  inset: auto 12px 35%;
+  z-index: 5;
+  background: #303236;
+  padding: 15px;
+  border-radius: 10px;
+  box-shadow: 0 4px 30px #0009;
+}
+#zoomMenu button {
+  padding: 10px;
+  margin: 4px;
+}
+@media (max-height: 450px) {
+  body {
+    --h: 27px;
+  }
+}
+#rhythm svg {
+  width: 100%;
+  height: var(--h);
+  max-width: 44px;
+}
+#bottom {
+  overflow-x: hidden;
+}
+#score {
+  touch-action: none;
+  user-select: none;
+}
+#synth {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 3px 0;
+  align-items: center;
+}
+#synth label {
+  min-width: 76px;
+  font-size: 10px;
+  display: grid;
+  gap: 2px;
+}
+#synth input {
+  width: 76px;
+  accent-color: #a8c7fa;
+}
+#synth select {
+  background: #3c4043;
+  color: white;
+  border: 0;
+  padding: 5px;
+}
+.playglow {
+  animation: shine 0.85s ease-in-out infinite alternate;
+}
+@keyframes shine {
+  from {
+    opacity: 0.42;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+.rangehandle {
+  cursor: ew-resize;
+}
+@media (min-height: 600px) {
+  body {
+    --h: clamp(40px, 6.5vh, 58px);
+  }
+}
+#synth {
+  touch-action: pan-x;
+}
+.synthbar {
+  position: relative;
+  flex: 0 0 110px;
+  height: var(--h);
+  overflow: hidden;
+  background: #25282e;
+  border: 1px solid #777;
+  border-radius: 7px;
+  touch-action: none;
+  box-shadow:
+    inset 0 2px 4px #000a,
+    0 2px #111;
+}
+.synthfill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(#ffffff80, transparent 45%, #0006), var(--tone);
+  box-shadow:
+    inset 0 1px 2px #fff8,
+    2px 0 4px #0008;
+}
+.synthtext {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px #000;
+  color: white;
+  pointer-events: none;
+}
+#bottom {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(2, var(--h));
+  gap: 4px;
+}
+#bottom button {
+  height: 100%;
+  width: 100%;
+}
+#bottom .wide {
+  grid-column: 3/6;
+  grid-row: 1/3;
+}
+#bottom .up {
+  grid-column: 7;
+  grid-row: 1;
+}
+#bottom .down {
+  grid-column: 7;
+  grid-row: 2;
+}
+#bottom .left {
+  grid-column: 6;
+  grid-row: 2;
+}
+#bottom .right {
+  grid-column: 8;
+  grid-row: 2;
+}
+#bottom .delete {
+  grid-column: 10;
+  grid-row: 1/3;
+}
+#bottom .hide {
+  grid-column: 9;
+  grid-row: 2;
+}
+.rangehandle {
+  filter: drop-shadow(0 2px 2px #0005);
+}
+.menu7 {
+  position: fixed;
+  inset: 20% 12px auto;
+  background: #303236;
+  color: white;
+  padding: 15px;
+  border-radius: 12px;
+  z-index: 20;
+  box-shadow: 0 8px 40px #000a;
+}
+.menu7 button {
+  padding: 12px;
+  margin: 4px;
+  min-width: 42px;
+}
+main {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+header {
+  flex: none;
+}
+#score {
+  flex: 1;
+  min-height: 0;
+  touch-action: none;
+}
+#score svg {
+  touch-action: none;
+}
+#kb {
+  max-height: 72vh;
+  overflow-y: auto;
+}
+#synth {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  overflow: visible;
+  touch-action: none;
+}
+#synth .synthbar {
+  width: 100%;
+  min-width: 0;
+  height: var(--h);
+  touch-action: none;
+}
+#synth select {
+  grid-column: 1/-1;
+  height: 24px;
+}
+.synthfill {
+  pointer-events: none;
+}
+@media (max-height: 500px) {
+  body {
+    --h: 26px;
+  }
+  #synth {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  #synth select {
+    grid-column: auto;
+    height: var(--h);
+    min-width: 0;
+  }
+  #kb {
+    max-height: 65vh;
+  }
+  header {
+    margin-bottom: 2px;
+  }
+  #score {
+    padding: 2px;
+  }
+}
 
-#pitches{display:block;position:relative;height:calc(var(--h) + 4px);overflow:auto;scroll-snap-type:y mandatory;touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:none;overflow-anchor:none}
-#pitches::-webkit-scrollbar{display:none}.pitchlevel{display:flex;gap:var(--gap);height:calc(var(--h) + 4px);padding-bottom:4px;scroll-snap-align:start;scroll-snap-stop:always;width:100%;overflow:visible}.pitchlevel .pitch{flex:0 0 calc((100% - 9 * var(--gap))/10)}.pitchlevel .leveltag{position:sticky;left:0;z-index:3;background:#405d83;flex:0 0 calc((100% - 9 * var(--gap))/10);height:var(--h);box-shadow:2px 1px 5px #0008}.leveltag svg{width:100%;height:100%;max-width:44px}.pitchlevel .leveltag.active{outline:2px solid #a8c7fa;outline-offset:-2px}#rhythm .dotToggle{background:#405d83;position:sticky;left:0;z-index:2}#rhythm .rhythmHint{font-size:11px;flex:1;align-self:center;white-space:nowrap;color:#b9c6d8}#pitches .pitch{scroll-snap-align:none}
+#pitches {
+  display: block;
+  position: relative;
+  height: calc(var(--h) + 4px);
+  overflow: auto;
+  scroll-snap-type: y mandatory;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  overflow-anchor: none;
+}
+#pitches::-webkit-scrollbar {
+  display: none;
+}
+.pitchlevel {
+  display: flex;
+  gap: var(--gap);
+  height: calc(var(--h) + 4px);
+  padding-bottom: 4px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  width: 100%;
+  overflow: visible;
+}
+.pitchlevel .pitch {
+  flex: 0 0 calc((100% - 9 * var(--gap)) / 10);
+}
+.pitchlevel .leveltag {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: #405d83;
+  flex: 0 0 calc((100% - 9 * var(--gap)) / 10);
+  height: var(--h);
+  box-shadow: 2px 1px 5px #0008;
+}
+.leveltag svg {
+  width: 100%;
+  height: 100%;
+  max-width: 44px;
+}
+.pitchlevel .leveltag.active {
+  outline: 2px solid #a8c7fa;
+  outline-offset: -2px;
+}
+#rhythm .dotToggle {
+  background: #405d83;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+#rhythm .rhythmHint {
+  font-size: 11px;
+  flex: 1;
+  align-self: center;
+  white-space: nowrap;
+  color: #b9c6d8;
+}
+#pitches .pitch {
+  scroll-snap-align: none;
+}
 
-#kb{max-height:none;overflow:visible}#pitches{height:calc(4 * var(--h) + 16px);flex:none;scroll-snap-type:y mandatory;--keyw:35px;isolation:isolate}.pitchlevel{width:max-content;min-width:100%;height:calc(var(--h) + 4px);scroll-snap-align:start;scroll-snap-stop:normal}.pitchlevel .pitch,.pitchlevel .restkey{flex:0 0 var(--keyw);width:var(--keyw);height:var(--h);min-width:0}.pitchlevel .pitch{gap:0}.pitchlevel .pitch.even{background:#c8cbd0}.pitchlevel .pitch.c.even{background:#962631}.pitchlevel .pitch.f.even{background:#19458d}.pitchlevel .pitch .durationIcon,.restkey .durationIcon{display:block;width:100%;height:61%;max-width:38px;flex:none}.pitchlevel .pitch .label{font-size:clamp(9px,3vw,13px);white-space:nowrap;line-height:1.05}.pitchlevel .restkey{position:sticky;right:0;z-index:4;background:#405d83;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:-3px 0 7px #0009;font-size:10px;line-height:1}.pitchlevel .restkey .label{font-size:10px}.pitchlevel .pitch.active{outline:2px solid #a8c7fa}#rhythm button{height:max(21px,calc(var(--h)*.55))}#bottom{grid-template-rows:repeat(2,max(21px,calc(var(--h)*.75)))}#synth[hidden]{display:none!important}#synth{position:fixed;z-index:30;width:min(390px,calc(100vw - 12px));padding:8px;background:#303236;border:1px solid #777;border-radius:12px;box-shadow:0 8px 28px #000b;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;touch-action:auto}#synth .synthbar{height:120px;touch-action:none}#synth .synthfill{inset:auto 0 0 0;width:100%;background:linear-gradient(90deg,#ffffff55,transparent 45%,#0005),var(--tone)}#synth .synthtext{font-size:clamp(8px,2.3vw,11px);line-height:1.4;overflow-wrap:anywhere}#synth select{grid-column:1/6;width:100%;height:30px}#synthClose{grid-column:6;height:30px}#synthOpen{position:sticky;left:0;z-index:3;background:#405d83;font-size:12px}.modeMenu{position:fixed;z-index:31;max-height:75vh;overflow:auto;width:min(250px,90vw);background:#303236;border:1px solid #777;padding:6px;border-radius:10px;box-shadow:0 8px 28px #000a}.modeMenu button{display:block;width:100%;text-align:left;padding:10px;margin:3px 0}.modeMenu button.active{background:#405d83}.rangehandle{cursor:grab;touch-action:none}#score{overscroll-behavior:contain}.rangehandle:active{cursor:grabbing}@media(max-height:380px){body{--h:22px}#kb{padding:3px}#synth .synthbar{height:100px}}@media(max-height:500px){.pitchlevel .pitch .label{font-size:10px}.pitchlevel .restkey .label{font-size:9px}}
+#kb {
+  max-height: none;
+  overflow: visible;
+}
+#pitches {
+  height: calc(4 * var(--h) + 16px);
+  flex: none;
+  scroll-snap-type: y mandatory;
+  --keyw: 35px;
+  isolation: isolate;
+}
+.pitchlevel {
+  width: max-content;
+  min-width: 100%;
+  height: calc(var(--h) + 4px);
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
+}
+.pitchlevel .pitch,
+.pitchlevel .restkey {
+  flex: 0 0 var(--keyw);
+  width: var(--keyw);
+  height: var(--h);
+  min-width: 0;
+}
+.pitchlevel .pitch {
+  gap: 0;
+}
+.pitchlevel .pitch.even {
+  background: #c8cbd0;
+}
+.pitchlevel .pitch.c.even {
+  background: #962631;
+}
+.pitchlevel .pitch.f.even {
+  background: #19458d;
+}
+.pitchlevel .pitch .durationIcon,
+.restkey .durationIcon {
+  display: block;
+  width: 100%;
+  height: 61%;
+  max-width: 38px;
+  flex: none;
+}
+.pitchlevel .pitch .label {
+  font-size: clamp(9px, 3vw, 13px);
+  white-space: nowrap;
+  line-height: 1.05;
+}
+.pitchlevel .restkey {
+  position: sticky;
+  right: 0;
+  z-index: 4;
+  background: #405d83;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: -3px 0 7px #0009;
+  font-size: 10px;
+  line-height: 1;
+}
+.pitchlevel .restkey .label {
+  font-size: 10px;
+}
+.pitchlevel .pitch.active {
+  outline: 2px solid #a8c7fa;
+}
+#rhythm button {
+  height: max(21px, calc(var(--h) * 0.55));
+}
+#bottom {
+  grid-template-rows: repeat(2, max(21px, calc(var(--h) * 0.75)));
+}
+#synth[hidden] {
+  display: none !important;
+}
+#synth {
+  position: fixed;
+  z-index: 30;
+  width: min(390px, calc(100vw - 12px));
+  padding: 8px;
+  background: #303236;
+  border: 1px solid #777;
+  border-radius: 12px;
+  box-shadow: 0 8px 28px #000b;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  touch-action: auto;
+}
+#synth .synthbar {
+  height: 120px;
+  touch-action: none;
+}
+#synth .synthfill {
+  inset: auto 0 0 0;
+  width: 100%;
+  background:
+    linear-gradient(90deg, #ffffff55, transparent 45%, #0005), var(--tone);
+}
+#synth .synthtext {
+  font-size: clamp(8px, 2.3vw, 11px);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+#synth select {
+  grid-column: 1/6;
+  width: 100%;
+  height: 30px;
+}
+#synthClose {
+  grid-column: 6;
+  height: 30px;
+}
+#synthOpen {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: #405d83;
+  font-size: 12px;
+}
+.modeMenu {
+  position: fixed;
+  z-index: 31;
+  max-height: 75vh;
+  overflow: auto;
+  width: min(250px, 90vw);
+  background: #303236;
+  border: 1px solid #777;
+  padding: 6px;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px #000a;
+}
+.modeMenu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  margin: 3px 0;
+}
+.modeMenu button.active {
+  background: #405d83;
+}
+.rangehandle {
+  cursor: grab;
+  touch-action: none;
+}
+#score {
+  overscroll-behavior: contain;
+}
+.rangehandle:active {
+  cursor: grabbing;
+}
+@media (max-height: 380px) {
+  body {
+    --h: 22px;
+  }
+  #kb {
+    padding: 3px;
+  }
+  #synth .synthbar {
+    height: 100px;
+  }
+}
+@media (max-height: 500px) {
+  .pitchlevel .pitch .label {
+    font-size: 10px;
+  }
+  .pitchlevel .restkey .label {
+    font-size: 9px;
+  }
+}
 
-.row,.pitchlevel{column-gap:0}
-.row>button+button,.pitchlevel>button+button{margin-left:var(--gap)}
-#tools button:nth-child(-n+2){min-width:40px;font-size:12px}
-html{-webkit-text-size-adjust:100%}button,#score{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style></head><body><main id="pane"><header><div><b>MusicNotes2027</b><div id="status"></div></div><button id="show">Keyboard</button></header><div id="score" tabindex="0" aria-label="Music staff editor"></div></main><section id="kb"><div class="row" id="tools"></div><div class="row" id="sigs"></div><div class="row" id="pitches"></div><div class="row" id="rhythm"></div><div class="row" id="bottom"></div></section><div id="synth" hidden></div><script>
-const $=id=>document.getElementById(id),letters='CDEFGAB',semi=[0,2,4,5,7,9,11],sharp='FCGDAEB',flat='BEADGCF',keyNames=['C♭','G♭','D♭','A♭','E♭','B♭','F','C','G','D','A','E','B','F♯','C♯'];let inputMode='ionian';let tuplet=0,beamSize=4,staffGap=1,instrumentNext=2;let duration=4,dots=0,dotCycle=1,inputSig=0,keyMode=false,zoom=1,defaultZoom=readZoom(),playing=false,voices=[],timer;let staffs=[{id:1,instrument:1,clef:'G',line:2,sig:0,notes:[],join:'bracket'}],nextId=2,active=0,pos=0,mode='insert',sound=true,audio;function readZoom(){try{return Math.max(.35,Math.min(3,Number(localStorage.getItem('musicZoom'))||1))}catch{return 1}}function saveZoom(v){try{localStorage.setItem('musicZoom',v)}catch{}}zoom=defaultZoom;const S=()=>staffs[active], clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), acc=(d,s=S().sig,m='ionian')=>signatureInfo(s,m).map[((d%7)+7)%7]||0, midi=d=>12*(Math.floor(d/7)+1)+semi[d%7]+acc(d), ns='http://www.w3.org/2000/svg';
-const modes={ionian:['Ionian (major)',[0,2,4,5,7,9,11]],dorian:['Dorian',[0,2,3,5,7,9,10]],phrygian:['Phrygian',[0,1,3,5,7,8,10]],lydian:['Lydian',[0,2,4,6,7,9,11]],mixolydian:['Mixolydian',[0,2,4,5,7,9,10]],aeolian:['Aeolian (natural minor)',[0,2,3,5,7,8,10]],locrian:['Locrian',[0,1,3,5,6,8,10]],harmonicMinor:['Harmonic minor',[0,2,3,5,7,8,11]],melodicMinor:['Melodic minor (ascending)',[0,2,3,5,7,9,11]],harmonicMajor:['Harmonic major',[0,2,4,5,7,8,11]],wholeTone:['Whole tone',[0,2,4,6,8,10],[0,1,2,3,4,5]],diminished:['Diminished (whole–half)',[0,2,3,5,6,8,9,11],[0,1,2,3,4,5,5,6]],halfWhole:['Diminished (half–whole)',[0,1,3,4,6,7,9,10],[0,1,2,2,3,4,5,6]],locrianDim:['Locrian diminished (♭♭7)',[0,1,3,5,6,8,9]],ultralocrian:['Ultralocrian',[0,1,3,4,6,8,9]],doubleHarmonic:['Double harmonic major',[0,1,4,5,7,8,11]]};
-const sigCache=new Map();function signatureInfo(n,m='ionian'){let cacheKey=n+':'+m;if(sigCache.has(cacheKey))return sigCache.get(cacheKey);let name=keyNames[n+7],root=letters.indexOf(name[0]),rootAcc=name.includes('♯')?1:name.includes('♭')?-1:0,[label,intervals,offsets]=modes[m]||modes.ionian;let entries=intervals.map((v,i)=>{let k=root+(offsets?offsets[i]:i),l=k%7;return {l,a:semi[root]+rootAcc+v-semi[l]-12*Math.floor(k/7)}}),map=Array(7).fill(0),explicit=[];for(let l=0;l<7;l++){let es=entries.filter(e=>e.l===l);if(es.length===1)map[l]=es[0].a}if(m==='harmonicMinor'||m==='melodicMinor'){let parent=signatureInfo(n,'aeolian').map;for(let l=0;l<7;l++)if(parent[l]!==0&&map[l]===0)explicit.push(l)}let symbols=[];for(let l of flat){let i=letters.indexOf(l);if(map[i]<0)symbols.push({l:i,a:map[i]})}for(let l of sharp){let i=letters.indexOf(l);if(map[i]>0)symbols.push({l:i,a:map[i]})}for(let l of explicit)symbols.push({l,a:0});let result={entries,map,symbols};sigCache.set(cacheKey,result);return result}
-function accidentalGlyph(a){return a===0?'♮':a===2?'𝄪':a===-2?'𝄫':(a>0?'♯':'♭').repeat(Math.abs(a))}
-function inputAcc(d){return acc(d,inputSig,inputMode)}function pitchLabel(d,a){return letters[d%7]+(a===0?'N':a>0?'#'.repeat(a):'b'.repeat(-a))+Math.floor(d/7)}
-function pitchEntries(){let es=signatureInfo(inputSig,inputMode).entries;let out=[];for(let d=5;d<=56;d++)for(let e of es.filter(e=>e.l===d%7).sort((a,b)=>a.a-b.a))out.push({d,a:e.a});return out.sort((a,b)=>12*Math.floor(a.d/7)+semi[a.d%7]+a.a-12*Math.floor(b.d/7)-semi[b.d%7]-b.a)}
-function svg(tag,attrs={},txt){let e=document.createElementNS(ns,tag);for(let [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt!==undefined)e.textContent=txt;return e}function button(row,label,title,fn,id){let b=document.createElement('button');b.textContent=label;b.title=title;b.setAttribute('aria-label',title);if(id)b.id=id;b.onclick=fn;$(row).append(b);return b}
-let master;function audioOut(){if(!master){master=audio.createDynamicsCompressor();master.threshold.value=-12;master.knee.value=18;master.ratio.value=5;master.connect(audio.destination)}return master}
-function play(d,a=inputAcc(d)){if(!sound)return;try{audio = audio || new (window.AudioContext||window.webkitAudioContext)();audio.resume();voice({d,a},audio.currentTime,.30,Math.min(.9,synth.volume*1.6))}catch(e){console.warn(e)}}
-function base(s){return (s.clef==='G'?32:s.clef==='F'?24:28)-2*(s.line-1)} // G4, F3, C4 at chosen line
-function choose(i,p=0){range=null;eventSel=null;active=i;pos=clamp(p,0,mode==='select'?Math.max(0,S().notes.length-1):S().notes.length);update();show()}
-function change(fn){fn();update()}
-function add(){range=null;eventSel=null;let s=S();staffs.splice(active+1,0,{id:nextId++,instrument:s.instrument,clef:s.clef,line:s.line,sig:s.sig,sigMode:s.sigMode,notes:[],join:s.join});active++;pos=0;update()}
-function remove(){range=null;eventSel=null;if(staffs.length===1)return;if(S().notes.length&&!confirm('Remove this staff and its notes?'))return;staffs.splice(active,1);active=Math.min(active,staffs.length-1);pos=0;update()}
-function clef(c){change(()=>{S().clef=c;S().line=c==='G'?2:c==='F'?4:3})}function clefMove(delta){if(S().clef==='C')change(()=>S().line=clamp(S().line+delta,1,5))}
-function join(t){for(let s of staffs)s.join=t;update()}
-function note(d,a=inputAcc(d)){return {type:'note',d,a,dur:dur(duration,dots)*tupletRatio(tuplet),den:duration,dots,tuplet}}
-function insertItem(n){range=null;eventSel=null;let a=S().notes;if(mode==='select'&&a[pos])a[pos]=n;else{a.splice(pos,0,n);if(mode==='insert')pos++}if(n.type!=='rest')play(n.d,n.a);update(true)}
-function enter(d,a=inputAcc(d)){insertItem(note(d,a))}
-function enterRest(){insertItem({type:'rest',dur:dur(duration,dots)*tupletRatio(tuplet),den:duration,dots,tuplet})}
-function toggle(){range=null;eventSel=null;if(mode==='insert'){mode='select';pos=clamp(pos-1,0,Math.max(0,S().notes.length-1))}else{mode='insert';pos=Math.min(S().notes.length,pos+(S().notes.length?1:0))}update()}
-button('tools','+','Add staff below',add);button('tools','−','Remove staff',remove);button('tools','{','Toggle grand staff brace',()=>join('brace'),'brace');button('tools','[','Toggle straight staff bracket',()=>join('bracket'),'bracket');button('tools','𝄞','Treble clef',()=>clef('G'),'G');button('tools','𝄢','Bass clef',()=>clef('F'),'F');button('tools','𝄡','Movable C clef',()=>clef('C'),'C');button('tools','♮↑','Move C clef up',()=>clefMove(1),'cup');button('tools','♮↓','Move C clef down',()=>clefMove(-1),'cdown');button('tools','♫','Toggle sound',()=>{sound=!sound;update()},'mute');
-function sigGlyph(n){let v=svg('svg',{viewBox:'0 0 44 48'}),symbols=signatureInfo(n,inputMode).symbols;if(!symbols.length)symbols=[{l:3,a:0}];let count=symbols.length,dx=Math.min(9,32/Math.max(1,count-1));for(let [i,q] of symbols.entries()){let l=letters[q.l],steps=q.a<0?{B:4,E:1,A:5,D:2,G:6,C:3,F:7}:{F:0,C:3,G:-1,D:2,A:5,E:1,B:4};v.append(svg('text',{x:22+(i-(count-1)/2)*dx,y:count===1?29:13+steps[l]*3.5,'text-anchor':'middle','font-size':count===1?27:count>4?12:17,fill:'currentColor'},accidentalGlyph(q.a)))}return v}
-function refreshSigs(){let row=$('sigs'),old=row.scrollLeft;row.textContent="";for(let n=-7;n<=7;n++){let b=button('sigs','',keyNames[n+7]+' '+modes[inputMode][0],()=>keyChange(n));b.className='sig';b.dataset.n=n;b.append(sigGlyph(n))}row.scrollLeft=old}
-button('bottom','│','Toggle insertion/note select',toggle,'mode');button('tools','♯','Insert key signature',()=>{keyMode=!keyMode;update()},'keyMode');button('tools','▶','Play all staves',playAll,'play');button('bottom','⌫','Delete',del);let space=button('bottom','│','Space: insert bar line',bar);space.classList.add('wide');button('bottom','↑','Up',()=>arrow(0,1));button('bottom','←','Left',()=>arrow(-1,0));button('bottom','↓','Down',()=>arrow(0,-1));button('bottom','→','Right',()=>arrow(1,0));let z=button('tools','⊙','Reset zoom; hold to set default',()=>{if(!held)setZoom(defaultZoom)},'zoom');button('bottom','⌄','Hide keyboard',hide);
-for(let id of ['zoom','keyMode','play'].reverse())$('tools').prepend($(id));let hold,held=false;z.addEventListener('pointerdown',()=>{held=false;hold=setTimeout(()=>{held=true;openZoomMenu()},500)});for(let e of ['pointerup','pointercancel','pointerleave'])z.addEventListener(e,()=>clearTimeout(hold));z.addEventListener('contextmenu',e=>{e.preventDefault();held=true;openZoomMenu()});
-function openZoomMenu(){document.getElementById('zoomMenu')?.remove();let m=document.createElement('div');m.id='zoomMenu';m.innerHTML='<b>Default zoom</b><p>Current zoom: '+Math.round(zoom*100)+'%</p>';for(let [label,fn] of [['Use current zoom',()=>{defaultZoom=zoom;saveZoom(zoom)}],['Restore 100%',()=>{defaultZoom=1;saveZoom(1);setZoom(1)}],['Cancel',()=>{}]]){let b=document.createElement('button');b.textContent=label;b.onclick=()=>{fn();m.remove()};m.append(b)}document.body.append(m)}
-function setZoom(v){zoom=clamp(v,.35,3);draw(false)}
-let pinch=null;const score=$('score');
-score.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.01))}},{passive:false});
-const dens=[1,2,4,8,16,32,64,128];function rhythmIcon(den,dot){let v=svg('svg',{viewBox:'0 0 42 42',width:'100%',height:'100%'});v.append(svg('ellipse',{cx:15,cy:29,rx:6,ry:4,fill:den<=2?'none':'currentColor',stroke:'currentColor','stroke-width':2,transform:'rotate(-18 15 29)'}));if(den>1)v.append(svg('line',{x1:20,x2:20,y1:28,y2:5,stroke:'currentColor','stroke-width':1.7}));for(let i=0;i<Math.max(0,Math.log2(den)-2);i++)v.append(svg('path',{d:`M20 ${5+i*3.8} q12 5 5 9`,fill:'none',stroke:'currentColor','stroke-width':1.6}));for(let i=0;i<dot;i++)v.append(svg('circle',{cx:25+i*4.5,cy:29,r:1.5,fill:'currentColor'}));return v}
-let levelRows=[],levelScrollTimer=0;
-function restArt(g,x,y,den,dot,color='currentColor'){let attrs={fill:color};if(den===1||den===2){g.append(svg('rect',{x:x-7,y:y+(den===1?-10:-5),width:14,height:5,...attrs}))}else if(den===4){g.append(svg('path',{d:`M${x-3} ${y-14} l9 10 -6 5 5 8 q-9 -4 -7 5 l3 4`,fill:'none',stroke:color,'stroke-width':3.1,'stroke-linejoin':'round','stroke-linecap':'round'}))}else{let count=Math.log2(den)-2,top=y-9-(count-1)*3;g.append(svg('path',{d:`M${x+6} ${top} L${x-3} ${y+13+(count-1)*2}`,stroke:color,'stroke-width':1.8,fill:'none'}));for(let i=0;i<count;i++){let yy=top+i*6,xx=x+6-i*1.4;g.append(svg('path',{d:`M${xx} ${yy} q-7 6 -10 0`,fill:'none',stroke:color,'stroke-width':1.7}),svg('circle',{cx:xx-10,cy:yy-1,r:2.7,...attrs}))}}for(let i=0;i<dot;i++)g.append(svg('circle',{cx:x+12+i*4,cy:y-2,r:1.5,...attrs}))}
-function restIcon(den,dot){let v=svg('svg',{viewBox:'0 0 42 42',width:'100%',height:'100%'});restArt(v,16,21,den,dot);return v}
-function gridWidth(){let p=$('pitches');if(p.clientWidth)p.style.setProperty('--keyw',Math.max(12,(p.clientWidth-9*4)/10)+'px')}
-function goLevel(den,dot){let i=levelRows.findIndex(v=>v.den===den&&v.dot===dot);if(i>=0){let p=$('pitches');p.scrollTop=levelRows[Math.max(0,i-1)].el.offsetTop;}}
-function rhythms(preserve=true){let row=$('rhythm'),p=$('pitches'),oldX=p.scrollLeft,oldTop=p.scrollTop,oldFirst=levelRows.reduce((best,q)=>!best||Math.abs(q.el.offsetTop-oldTop)<Math.abs(best.el.offsetTop-oldTop)?q:best,null);row.textContent="";p.textContent="";levelRows=[];dots=duration===1?0:Math.min(dots,dotCycle);let vals=[];for(let den of dens)for(let dot=0;dot<=(den===1?0:dotCycle);dot++)vals.push([den,dot]);vals.sort((a,b)=>dur(...a)-dur(...b));let db=button('rhythm',dotCycle?'•'.repeat(dotCycle):'0','Show up to this many dots',()=>{dotCycle=(dotCycle+1)%3;rhythms();update()});db.className='dotToggle';let hint=document.createElement('span');hint.className='rhythmHint';hint.textContent='↑ shorter · ↓ longer · ← → pitch';row.append(hint);
-let pitches=pitchEntries();for(let [den,dot] of vals){let level=document.createElement('div');level.className='pitchlevel';level.dataset.den=den;level.dataset.dot=dot;p.append(level);levelRows.push({den,dot,el:level});let icon=rhythmIcon(den,dot);icon.classList.add('durationIcon');for(let {d,a} of pitches){let l=letters[d%7],b=document.createElement('button');b.className='pitch '+l.toLowerCase()+(Math.floor(d/7)%2===0?' even':'');b.dataset.d=d;b.dataset.a=a;b.dataset.den=den;b.dataset.dot=dot;let label=document.createElement('span');label.className='label';label.textContent=pitchLabel(d,a);b.title=label.textContent+' · 1/'+den+' · '+dot+' dots';b.append(icon.cloneNode(true),label);b.onclick=()=>{duration=den;dots=dot;enter(d,a)};level.append(b)}let rest=document.createElement('button');rest.className='restkey';rest.title='Rest · 1/'+den+' · '+dot+' dots';let ri=restIcon(den,dot);ri.classList.add('durationIcon');let label=document.createElement('span');label.className='label';label.textContent='Rest';rest.append(ri,label);rest.onclick=()=>{duration=den;dots=dot;enterRest()};level.append(rest)}gridWidth();p.scrollLeft=oldX;if(preserve&&oldFirst){let r=levelRows.find(q=>q.den===oldFirst.den&&q.dot===Math.min(oldFirst.dot,dotCycle));if(r)p.scrollTop=r.el.offsetTop;else goLevel(duration,dots)}else goLevel(duration,dots);}
-$('pitches').addEventListener('wheel',e=>{if(e.shiftKey){e.preventDefault();$('pitches').scrollLeft+=e.deltaY}},{passive:false});
-let events=[],eventSel=null,range=null,layoutCache=null,playStart=0,raf=0;
-const EPS=1e-7, dur=(den,dots)=>4/den*(2-2**(-dots));
-function timeAt(s,p){return s.notes.slice(0,p).reduce((t,n)=>t+(n.dur||0),0)}
-function timeline(s){let t=0;return s.notes.map((n,j)=>{let a={n,j,t,end:t+n.dur};t=a.end;return a})}
-function selectedNotes(){if(range){let lo=Math.min(range.a.i,range.b.i),hi=Math.max(range.a.i,range.b.i),a=Math.min(range.a.t,range.b.t),b=Math.max(range.a.t,range.b.t);return staffs.slice(lo,hi+1).flatMap(s=>timeline(s).filter(q=>q.t>=a-EPS&&q.t<=b+EPS).map(q=>q.n))}return mode==='select'&&!eventSel&&S().notes[pos]?[S().notes[pos]]:[]}
-function bar(){let t=timeAt(S(),pos+(mode==='select'&&S().notes[pos]?1:0));if(!events.some(e=>e.type==='bar'&&Math.abs(e.t-t)<EPS))events.push({type:'bar',t});eventSel=null;range=null;update(true)}
-function keyChange(n){inputSig=n;if(keyMode){let t=timeAt(S(),pos);let e=events.find(e=>e.type==='key'&&Math.abs(e.t-t)<EPS);if(e)Object.assign(e,{sig:n,scale:inputMode});else events.push({type:'key',t,sig:n,scale:inputMode});keyMode=false}rhythms();update(true)}
-function eventMove(x){let e=eventSel;if(!e)return;let times=[...new Set([0,...staffs.flatMap(s=>timeline(s).flatMap(q=>[q.t,q.end]))])].sort((a,b)=>a-b);let next=x>0?times.find(t=>t>e.t+EPS):times.slice().reverse().find(t=>t<e.t-EPS);if(next!==undefined)e.t=next}
-function arrow(x,y){let a=S().notes;if(eventSel){if(x)eventMove(x)}else if(mode==='select'){let list=selectedNotes();if(y){for(let n of list){if(n.type==='rest')continue;n.d=clamp(n.d+y,5,56);n.a=inputAcc(n.d)}if(list.length===1&&list[0].type!=='rest')play(list[0].d,list[0].a)}else if(!range&&a.length){let j=clamp(pos+x,0,a.length-1);[a[pos],a[j]]=[a[j],a[pos]];pos=j}}else if(x)pos=clamp(pos+x,0,a.length);else{active=clamp(active-y,0,staffs.length-1);pos=clamp(pos,0,S().notes.length)}update(true)}
-function chromatic(d){for(let n of selectedNotes())if(n.type!=='rest')n.a+=d;update()}
-function del(){if(eventSel){events=events.filter(e=>e!==eventSel);eventSel=null}else if(range){let selected=new Set(selectedNotes());for(let s of staffs)s.notes=s.notes.filter(n=>!selected.has(n));range=null;pos=clamp(pos,0,S().notes.length)}else if(mode==='select'){S().notes.splice(pos,1);pos=clamp(pos,0,Math.max(0,S().notes.length-1))}else if(pos>0)S().notes.splice(--pos,1);update()}
-button('tools','♯↑','Chromatic semitone up',()=>chromatic(1));button('tools','♭↓','Chromatic semitone down',()=>chromatic(-1));
-const synth={attack:.025,decay:.12,sustain:.65,release:.15,volume:.55,wave:'triangle',tempo:120};
-for(let [idx,[k,min,max,step]] of [['attack',0,1,.01],['decay',0,2,.01],['sustain',0,1,.01],['release',0,2,.01],['volume',0,1,.01],['tempo',40,240,1]].entries()){let b=document.createElement('div');b.className='synthbar';b.tabIndex=0;b.setAttribute('role','slider');b.setAttribute('aria-label',k);b.setAttribute('aria-orientation','vertical');b.setAttribute('aria-valuemin',min);b.setAttribute('aria-valuemax',max);b.style.setProperty('--tone',['#29a9d8','#9568df','#32b978','#e68c38','#557ce8','#cf567b'][idx]);let f=document.createElement('div'),t=document.createElement('div');f.className='synthfill';t.className='synthtext';b.append(f,t);function paint(){f.style.height=100*(synth[k]-min)/(max-min)+'%';t.textContent=k.toUpperCase()+' '+(k==='tempo'?Math.round(synth[k]):synth[k].toFixed(2));b.setAttribute('aria-valuenow',synth[k])}function move(e){let q=b.getBoundingClientRect();synth[k]=clamp(Math.round((min+(max-min)*clamp(1-(e.clientY-q.top)/q.height,0,1))/step)*step,min,max);paint()}b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);move(e)};b.onpointermove=e=>{if(b.hasPointerCapture(e.pointerId))move(e)};b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();e.stopPropagation();synth[k]=clamp(synth[k]+(['ArrowRight','ArrowUp'].includes(e.key)?step:-step),min,max);paint()}};paint();$('synth').append(b)}let wave=document.createElement('select');for(let w of ['triangle','sine','square','sawtooth'])wave.add(new Option(w,w));wave.onchange=()=>synth.wave=wave.value;$('synth').append(wave);let synthClose=document.createElement('button');synthClose.id='synthClose';synthClose.textContent='×';synthClose.title='Close synthesizer';synthClose.onclick=()=>{$('synth').hidden=true};$('synth').append(synthClose);let synthOpen=button('tools','Synth','Open synthesizer controls',()=>{let p=$('synth');p.hidden=!p.hidden;if(!p.hidden)placePopup(p,synthOpen)},'synthOpen');$('tools').prepend(synthOpen);
-function placePopup(p,b){let r=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;p.style.left=clamp(r.left,4,Math.max(4,innerWidth-w-4))+'px';p.style.top=clamp(r.top-h-6,4,Math.max(4,innerHeight-h-4))+'px'}
-let modeButton=button('tools','Scale','Choose scale or mode',()=>{document.querySelector('.modeMenu')?.remove();let p=document.createElement('div');p.className='modeMenu';for(let [id,[label]] of Object.entries(modes)){let b=document.createElement('button');b.textContent=label;b.classList.toggle('active',id===inputMode);b.onclick=()=>{inputMode=id;refreshSigs();rhythms();update();p.remove()};p.append(b)}let c=document.createElement('button');c.textContent='Close';c.onclick=()=>p.remove();p.append(c);document.body.append(p);placePopup(p,modeButton)},'scaleMode');$('tools').insertBefore(modeButton,synthOpen.nextSibling);
+.row,
+.pitchlevel {
+  column-gap: 0;
+}
+.row > button + button,
+.pitchlevel > button + button {
+  margin-left: var(--gap);
+}
+#tools button:nth-child(-n + 2) {
+  min-width: 40px;
+  font-size: 12px;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+button,
+#score {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Score files and library */
+header {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+header > div {
+  flex: 1 1 155px;
+  min-width: 0;
+}
+#documentTitle {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#status {
+  font-size: 12px;
+  color: #bdc4d1;
+}
+#fileActions,
+.libTop,
+.pathSwitch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#fileActions {
+  flex-wrap: wrap;
+}
+#fileActions button,
+dialog button {
+  min-height: 38px;
+  padding: 7px 12px;
+  font-weight: 550;
+}
+#saveScore,
+dialog .primary {
+  background: #67e2bd;
+  color: #092d25;
+}
+.mobileApp .desktopAction,
+[hidden] {
+  display: none !important;
+}
+dialog {
+  color: #f6f7fa;
+  color-scheme: dark;
+  border: 1px solid #424952;
+  background: #1b1e24;
+  border-radius: 18px;
+  width: min(94vw, 440px);
+  max-width: 100%;
+  max-height: 90vh;
+  overflow: auto;
+  padding: 20px;
+  box-shadow: 0 18px 80px #0008;
+  margin: auto;
+}
+dialog:not([open]) {
+  display: none;
+}
+dialog[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+dialog::backdrop {
+  background: #05070ab0;
+}
+#library {
+  width: min(96vw, 630px);
+}
+.libTop {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.libTop h2 {
+  font-size: 21px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#sheetBody {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+#sheetBody > button {
+  min-height: 44px;
+}
+#sheetBody p {
+  margin: 0;
+}
+#closeSheet {
+  font-size: 22px;
+  line-height: 1;
+}
+.field {
+  display: grid;
+  gap: 7px;
+  color: #bdc4d1;
+  font-weight: 550;
+}
+.field input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #596372;
+  padding: 11px;
+  border-radius: 8px;
+  background: #101419;
+  font: 16px system-ui;
+  color: white;
+}
+.formatGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+dialog button[aria-pressed="true"] {
+  background: #21483f;
+  color: #aaf7dc;
+  box-shadow: inset 0 0 0 2px #67e2bd;
+}
+.pathSwitch {
+  font-size: 14px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.pathPref {
+  accent-color: #67e2bd;
+  width: 18px;
+  height: 18px;
+}
+#fileLocation,
+.formatInfo,
+.emptyScores,
+.scoreRow small {
+  font-size: 13px;
+  color: #bcc5d0;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.scoreRow {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.record {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  touch-action: pan-y;
+  background: #2a2e36;
+  padding: 14px;
+}
+.record[aria-pressed] strong:before {
+  content: "○  ";
+}
+.record[aria-pressed="true"] strong:before {
+  content: "✓  ";
+}
+.recordMenu {
+  min-width: 46px;
+}
+#deleteScores,
+.danger {
+  color: #ffb6b6;
+}
+dialog button:disabled {
+  opacity: 0.5;
+}
+#notice {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 150;
+  background: #f6f7fa;
+  color: #18212a;
+  border-radius: 12px;
+  padding: 12px 16px;
+  max-width: 90%;
+  width: max-content;
+  overflow-wrap: anywhere;
+  box-shadow: 0 5px 25px #0006;
+  pointer-events: none;
+}
+.keyboardBand {
+  display: flex;
+  gap: 5px;
+  align-items: stretch;
+}
+.keyboardBand > .row {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.keyboardBand .rowGrip {
+  width: 22px;
+  flex: none;
+  cursor: grab;
+  touch-action: none;
+  padding: 0;
+  margin: 0 0 5px;
+  color: #afbacb;
+  background: #282c31;
+}
+.keyboardBand.moving {
+  opacity: 0.65;
+}
+.keyboardBand.dropAbove {
+  box-shadow: inset 0 2px #67e2bd;
+}
+.row.panning {
+  scroll-snap-type: none !important;
+  cursor: grabbing;
+}
+.row.panning * {
+  cursor: grabbing;
+}
+@media (max-width: 760px) {
+  #fileActions {
+    width: 100%;
+    gap: 4px;
+  }
+  #fileActions button {
+    font-size: 13px;
+    flex: auto;
+    padding: 6px;
+  }
+  header {
+    gap: 5px;
+  }
+  #status {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  #library {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    border: 0;
+    border-radius: 0;
+    padding: 16px;
+  }
+  dialog button {
+    padding: 8px;
+  }
+}
+@media (max-height: 500px) {
+  header > div {
+    flex-basis: 120px;
+  }
+  #fileActions {
+    width: auto;
+  }
+  #status {
+    display: none;
+  }
+  #kb {
+    max-height: 65vh;
+    overflow: auto;
+  }
+}
 
-function voice(n,at,len,vol){let o=audio.createOscillator(),g=audio.createGain(),a=Math.min(synth.attack,len),d=Math.min(synth.decay,Math.max(0,len-a)),r=synth.release;o.type=synth.wave;o.frequency.value=440*2**((12*(Math.floor(n.d/7)+1)+semi[n.d%7]+n.a-69)/12);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+a);g.gain.linearRampToValueAtTime(vol*synth.sustain,at+a+d);g.gain.setValueAtTime(vol*synth.sustain,at+len);g.gain.linearRampToValueAtTime(0,at+len+r);o.connect(g).connect(audioOut());o.start(at);o.stop(at+len+r+.01);o.onended=()=>{o.disconnect();g.disconnect()};return o}
-function stopAll(){clearTimeout(timer);cancelAnimationFrame(raf);for(let o of voices)try{o.stop()}catch{}voices=[];playing=false;$('play').textContent='▶';document.getElementById('playhead')?.remove()}
-async function playAll(){if(playing){stopAll();return}audio = audio || new (window.AudioContext||window.webkitAudioContext)();await audio.resume();playing=true;$('play').textContent='■';playStart=audio.currentTime+.06;let beat=60/synth.tempo,end=0;for(let s of staffs)for(let q of timeline(s)){if(q.n.type!=='rest')voices.push(voice(q.n,playStart+q.t*beat,q.n.dur*beat,synth.volume/Math.sqrt(staffs.length)));end=Math.max(end,q.end)}function frame(){if(!playing)return;let t=Math.max(0,(audio.currentTime-playStart)/beat);paintPlayhead(Math.min(t,end));raf=requestAnimationFrame(frame)}frame();timer=setTimeout(stopAll,(end*beat+synth.release+.1)*1000)}
-function paintPlayhead(t){if(!layoutCache)return;let {v,X,layouts}=layoutCache,x=X(t),g=document.getElementById('playhead');if(!g){g=svg('g',{id:'playhead','pointer-events':'none'});let a=layouts[0].top-18,b=layouts[layouts.length-1].top+58;g.append(svg('rect',{x:-7,y:a,width:14,height:b-a,rx:7,fill:'#47aaff',opacity:.24,class:'playglow'}),svg('line',{x1:0,x2:0,y1:a,y2:b,stroke:'#1689ed','stroke-width':2.5,opacity:.9}));v.append(g)}g.setAttribute('transform',`translate(${x} 0)`);let h=$('score');if(x*zoom>h.scrollLeft+h.clientWidth-40||x*zoom<h.scrollLeft)h.scrollLeft=Math.max(0,x*zoom-h.clientWidth*.25)}
-function pieces(n,t){let cuts=events.filter(e=>e.type==='bar'&&e.t>t+EPS&&e.t<t+n.dur-EPS).map(e=>e.t).sort((a,b)=>a-b);if(!cuts.length)return [{t,den:n.den,dots:n.dots}];let out=[],start=t;for(let end of [...cuts,t+n.dur]){let left=end-start;while(left>EPS){let options=dens.flatMap(den=>[0,1,2,3].map(dots=>({den,dots,len:dur(den,dots)}))).sort((a,b)=>b.len-a.len);let v=options.find(v=>v.len<=left+EPS);if(!v){out.push({t:start,den:128,dots:0});break}out.push({t:start,den:v.den,dots:v.dots});start+=v.len;left=end-start}start=end}return out}
-function staffExtents(s){let min=-9,max=49,beams=makeBeams(s);for(let q of timeline(s)){let n=q.n;if(n.type==='rest'){min=Math.min(min,0);max=Math.max(max,44);continue}let shift=octShift(s,n),ny=40-(n.d-shift-base(s))*5,bg=beams.get(q.j),up=bg?bg.up:ny>=20,sy=bg?bg.sy:ny+(up?-31:31);min=Math.min(min,ny-10,n.den>1?sy-7:ny-10);max=Math.max(max,ny+10,n.den>1?sy+7:ny+10);if(shift>0||n.tuplet)min=Math.min(min,ny-49,-22);if(shift<0)max=Math.max(max,ny+49,65)}return {above:Math.max(0,-min),below:Math.max(0,max-40),beams}}
-function draw(follow){let host=$('score'),old=host.scrollLeft,oldY=host.scrollTop,layouts=[],y=10;for(let [i,s] of staffs.entries()){let {above,below,beams}=staffExtents(s),comfort=Math.min(1,staffGap),gap=Math.max(10,(125*staffGap-40)/2),padTop=Math.max(gap,(above+5)*(i===0?1:comfort)),padBottom=Math.max(gap,(below+5)*(i===staffs.length-1?1:comfort)),h=padTop+40+padBottom;layouts.push({top:y+padTop,y,h,beams});y+=h}
-let ev=events.slice().sort((a,b)=>a.t-b.t|| (a.type==='bar'?-1:1));let widths=ev.map(e=>e.type==='key'?Math.max(40,(signatureInfo(e.sig,e.scale||'ionian').symbols.length+7)*10+12):20);let all=staffs.flatMap(s=>timeline(s));let end=Math.max(0,...all.map(q=>q.end),...ev.map(e=>e.t));let times=[...new Set([0,end,...all.flatMap(q=>pieces(q.n,q.t).map(p=>p.t)),...ev.map(e=>e.t)])].sort((a,b)=>a-b);let positions=new Map(),xx=140;for(let j=0;j<times.length;j++){if(j)xx+=Math.max(30,(times[j]-times[j-1])*72);positions.set(times[j],xx);for(let k=0;k<ev.length;k++)if(Math.abs(ev[k].t-times[j])<EPS)xx+=widths[k]}function X(t){let i=times.findIndex(v=>v>=t-EPS);if(i<0)return xx+(t-end)*72;let b=times[i],a=times[Math.max(0,i-1)],p=positions.get(a),q=positions.get(b);let extra=ev.reduce((sum,e,k)=>sum+(Math.abs(e.t-b)<EPS?widths[k]:0),0);if(Math.abs(t-b)<EPS)return q+extra;let start=p+ev.reduce((sum,e,k)=>sum+(Math.abs(e.t-a)<EPS?widths[k]:0),0);return start+(q-start)*(t-a)/(b-a)}let w=Math.max(host.clientWidth/zoom-8,xx+90),v=svg('svg',{width:w*zoom,height:(y+8)*zoom,viewBox:`0 0 ${w} ${y+8}`});host.textContent="";host.append(v);layoutCache={v,X,layouts,events:[],notes:[]};let target;
-function line(g,x1,y1,x2,y2,attrs={}){g.append(svg('line',{x1,y1,x2,y2,stroke:'#222',...attrs}))}function box(g,x,y,w,h){let r=svg('rect',{x,y,width:w,height:h,rx:3,fill:'#2e8af0','fill-opacity':.09,stroke:'#2374cc','stroke-width':1.8});g.append(r);return r}
-function sign(g,s,top,x,n,previous,scale='ionian',prevScale='ionian'){let info=signatureInfo(n,scale),syms=info.symbols.slice();if(previous!==undefined){let old=signatureInfo(previous,prevScale).map;let cancel=[];for(let l=0;l<7;l++)if(old[l]!==0&&info.map[l]===0&&!syms.some(q=>q.l===l&&q.a===0))cancel.push({l,a:0});syms=[...cancel,...syms]}let step=10;syms.forEach(({l,a},j)=>{let d=base(s)+8;while(d%7!==l)d--;g.append(svg('text',{x:x+j*step,y:top+40-(d-base(s))*5+5,'font-size':19,'font-family':'Noto Music, Bravura, serif',fill:'#111'},accidentalGlyph(a)))})}
-// Draw every background before any foreground, so compressed staves cannot erase beams.
-for(let i=0;i<staffs.length;i++){let L=layouts[i];v.append(svg('rect',{x:0,y:L.y,width:w,height:L.h,fill:i===active?'#edf5ff':'white'}))}
-for(let i=0;i<staffs.length;i++){let s=staffs[i],L=layouts[i],top=L.top,bottom=top+40,g=svg('g');v.append(g);for(let j=0;j<5;j++)line(g,24,top+j*10,w-10,top+j*10);let cy=bottom-(s.line-1)*10;if(s.clef==='C'){g.append(svg('path',{d:`M34 ${cy-19} V${cy+19} M39 ${cy-19} V${cy+19} M44 ${cy-18} Q65 ${cy-18} 48 ${cy-3} L44 ${cy} L48 ${cy+3} Q65 ${cy+18} 44 ${cy+18}`,fill:'none',stroke:'#111','stroke-width':3}))}else if(s.clef==='F'){g.append(svg('path',{d:`M36 ${cy} C29 ${cy-17} 61 ${cy-18} 57 ${cy} Q55 ${cy+14} 34 ${cy+22}`,fill:'none',stroke:'#111','stroke-width':3}));for(let k of [-5,5])g.append(svg('circle',{cx:64,cy:cy+k,r:2.2,fill:'#111'}));g.append(svg('circle',{cx:38,cy,r:3.8,fill:'#111'}))}else{g.append(svg('path',{d:`M48 ${cy+31} C64 ${cy+34} 59 ${cy+17} 52 ${cy-10} C45 ${cy-37} 62 ${cy-43} 58 ${cy-23} C56 ${cy-8} 30 ${cy-2} 34 ${cy+10} C39 ${cy+26} 65 ${cy+15} 60 ${cy+1} C55 ${cy-12} 40 ${cy-5} 43 ${cy+5}`,fill:'none',stroke:'#111','stroke-width':2.6,'stroke-linecap':'round'}))}sign(g,s,top,72,s.sig,undefined,s.sigMode||'ionian');let current=s.sig,currentMode=s.sigMode||'ionian',measure=new Map(),ei=0;
-function eventThrough(t){while(ei<ev.length&&ev[ei].t<=t+EPS){let e=ev[ei],k=ei++,ex=positions.get(e.t)+ev.slice(0,k).reduce((sum,f,j)=>sum+(Math.abs(f.t-e.t)<EPS?widths[j]:0),0);if(e.type==='key'){sign(g,s,top,ex+3,e.sig,current,e.scale||'ionian',currentMode);current=e.sig;currentMode=e.scale||'ionian';layoutCache.events.push({e,i,x:ex,w:widths[k]});if(e===eventSel)target=box(g,ex-2,top-12,widths[k]+4,64)}measure.clear()}}
-let selected=new Set(selectedNotes()),beamMap=L.beams;for(let q of timeline(s)){let n=q.n,ps=pieces(n,q.t),shift=octShift(s,n),ny=n.type==='rest'?top+20:bottom-(n.d-shift-base(s))*5;layoutCache.notes.push({i,j:q.j,t:q.t,x:X(q.t),y:ny});for(let k=0;k<ps.length;k++){let p=ps[k],x=X(p.t);eventThrough(p.t);if(n.type==='rest'){restArt(g,x,ny,p.den,p.dots,'#111');if(n.tuplet&&k===0&&q.j%n.tuplet===0)g.append(svg('text',{x,y:top-8,'font-size':12,'text-anchor':'middle'},n.tuplet));if(selected.has(n))target=box(g,x-15,ny-22,34,44);continue}let expected=measure.has(n.d)?measure.get(n.d):acc(n.d,current,currentMode);if(k===0&&n.a!==expected){let glyph=n.a===0?'♮':n.a===2?'𝄪':n.a===-2?'𝄫':(n.a>0?'♯':'♭').repeat(Math.abs(n.a));g.append(svg('text',{x:x-12,y:ny+5,'text-anchor':'end','font-size':19,'font-family':'Noto Music, Bravura, serif',fill:'#111'},glyph));measure.set(n.d,n.a)}for(let ly=top-10;ly>=ny;ly-=10)line(g,x-10,ly,x+10,ly);for(let ly=bottom+10;ly<=ny;ly+=10)line(g,x-10,ly,x+10,ly);if(shift){g.append(svg('text',{x:x,y:shift>0?Math.min(top-13,ny-38):Math.max(bottom+17,ny+38),'font-size':11,'font-style':'italic','text-anchor':'middle',fill:'#333'},Math.abs(shift)===7?(shift>0?'8va':'8vb'):(shift>0?'15ma':'15mb')))}let bg=ps.length===1?beamMap.get(q.j):null,up=bg?bg.up:ny>=top+20,dir=up?-1:1,sx=x+(up?6:-6),sy=bg?top+bg.sy:ny+dir*31;g.append(svg('ellipse',{cx:x,cy:ny,rx:7,ry:4.4,fill:p.den<=2?'white':'#111',stroke:'#111','stroke-width':1.5,transform:`rotate(-18 ${x} ${ny})`}));if(p.den>1)line(g,sx,ny,sx,sy,{'stroke-width':1.5});for(let f=0;!bg&&f<Math.max(0,Math.log2(p.den)-2);f++){let fy=sy-dir*f*5;g.append(svg('path',{d:`M${sx} ${fy} q${up?12:-12} ${-dir*6} ${up?5:-5} ${-dir*13}`,fill:'none',stroke:'#111','stroke-width':2}))}for(let j=0;j<p.dots;j++)g.append(svg('circle',{cx:x+12+j*4,cy:Math.abs((ny-bottom)%10)<EPS?ny-5:ny,r:1.6,fill:'#111'}));if(k<ps.length-1){let nx=X(ps[k+1].t),ty=ny+(up?8:-8);g.append(svg('path',{d:`M${x+5} ${ty} Q${(x+nx)/2} ${ty+(up?14:-14)} ${nx-5} ${ty}`,fill:'none',stroke:'#111','stroke-width':1.5}))}if(n.tuplet&&k===0&&q.j%n.tuplet===0)g.append(svg('text',{x,y:Math.min(top-8,ny-37),'font-size':12,'text-anchor':'middle',fill:'#222'},n.tuplet));if(selected.has(n))target=box(g,x-12,Math.min(ny-10,p.den>1?sy-4:ny-10),Math.max(28,20+p.dots*4),p.den>1?45:20)}}for(let bg of new Set(beamMap.values())){let xs=bg.q.map(q=>X(q.t)+(bg.up?6:-6));for(let level=1;level<=Math.max(...bg.q.map(q=>Math.log2(q.n.den)-2));level++){let yy=top+bg.sy+(bg.up?1:-1)*(level-1)*5;for(let j=0;j<xs.length;j++){if(Math.log2(bg.q[j].n.den)-2<level)continue;let linked=j+1<xs.length&&Math.log2(bg.q[j+1].n.den)-2>=level;if(linked)line(g,xs[j],yy,xs[j+1],yy,{"stroke-width":3.5});else if(j===0||Math.log2(bg.q[j-1].n.den)-2<level)line(g,xs[j],yy,xs[j]+(j===xs.length-1?-10:10),yy,{"stroke-width":3.5})}}}eventThrough(Infinity);if(i===active&&mode==='insert'){let x=X(timeAt(s,pos))-15;target=svg('line',{x1:x,x2:x,y1:top-10,y2:bottom+10,stroke:'#2374cc','stroke-width':2.3,class:'caret'});g.append(target)}}
-let a=layouts[0].top,b=layouts[layouts.length-1].top+40;if(staffs.length>1)v.append(svg('path',{d:S().join==='brace'?`M22 ${a} Q7 ${a} 14 ${(a+b)/2-8} Q14 ${(a+b)/2} 5 ${(a+b)/2} Q14 ${(a+b)/2} 14 ${(a+b)/2+8} Q7 ${b} 22 ${b}`:`M22 ${a} H12 V${b} H22`,fill:'none',stroke:'#111','stroke-width':2.5}));for(let k=0;k<ev.length;k++){let e=ev[k];if(e.type!=='bar')continue;let x=positions.get(e.t)+ev.slice(0,k).reduce((sum,f,j)=>sum+(Math.abs(f.t-e.t)<EPS?widths[j]:0),0);line(v,x,a,x,b,{'stroke-width':1.8});for(let i=0;i<staffs.length;i++)layoutCache.events.push({e,i,x:x-6,w:12});if(eventSel===e)target=box(v,x-7,a-5,14,b-a+10)}if(range){for(let [side,q] of [['a',range.a],['b',range.b]]){let x=X(q.t)+(side==='a'?-13:13),yy=layouts[q.i].top+55;let h=svg('g',{'data-handle':side,class:'rangehandle'});line(h,x,yy-22,x,yy,{stroke:'#1689ed','stroke-width':3});h.append(svg('circle',{cx:x,cy:yy,r:17,fill:'transparent'}),svg('circle',{cx:x,cy:yy,r:10,stroke:'white','stroke-width':2,fill:'#1689ed'}));v.append(h)}}host.scrollLeft=old;host.scrollTop=oldY;if(follow&&target){let r=target.getBoundingClientRect(),h=host.getBoundingClientRect();if(r.right>h.right-15)host.scrollLeft+=r.right-h.right+35;if(r.left<h.left+5)host.scrollLeft-=h.left-r.left+35;target.scrollIntoView({block:'nearest',inline:'nearest'})}}
-// Pointer-based range selection, manual panning, and pinch coexist.
-let gesture=null,holdStaff=0,pointers=new Map();function point(e){let r=layoutCache.v.getBoundingClientRect();return {x:(e.clientX-r.left)/zoom,y:(e.clientY-r.top)/zoom}}function nearest(e){let p=point(e),i=layoutCache.layouts.findIndex(l=>p.y>=l.y&&p.y<l.y+l.h);i=clamp(i<0?(p.y<0?0:staffs.length-1):i,0,staffs.length-1);let notes=layoutCache.notes.filter(q=>q.i===i);return notes.sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0]||{i,j:0,t:0,x:layoutCache.X(0)}}
-score.addEventListener('contextmenu',e=>e.preventDefault());score.addEventListener('pointerdown',e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});score.setPointerCapture(e.pointerId);if(pointers.size>1){clearTimeout(holdStaff);gesture=null;if(pointers.size===2){let [a,b]=[...pointers.values()];let dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y);pinch={dx:Math.max(8,dx),dy:Math.max(8,dy),z:zoom,g:staffGap,vertical:dy>dx,midX:(a.x+b.x)/2,midY:(a.y+b.y)/2};}return}let h=e.target.closest('[data-handle]')?.dataset.handle;if(h)e.preventDefault();gesture={id:e.pointerId,x:e.clientX,y:e.clientY,left:score.scrollLeft,top:score.scrollTop,handle:h,moved:false};score.setPointerCapture(e.pointerId);if(!h)holdStaff=setTimeout(()=>{if(!gesture||gesture.moved)return;let q=nearest(e);active=q.i;pos=q.j;mode='select';eventSel=null;range={a:{i:q.i,t:q.t},b:{i:q.i,t:q.t}};gesture.handle='b';gesture.long=true;show();update()},450)});score.addEventListener('pointermove',e=>{if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&pointers.size===2){let [a,b]=[...pointers.values()];let dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y);if(pinch.vertical){staffGap=clamp(pinch.g*dy/pinch.dy,.55,2.5);draw(false)}else{let r=score.getBoundingClientRect(),anchor=(score.scrollLeft+pinch.midX-r.left)/zoom;setZoom(pinch.z*dx/pinch.dx);score.scrollLeft=anchor*zoom-(pinch.midX-r.left)}return}if(!gesture||gesture.id!==e.pointerId||pointers.size>1)return;let dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;if(Math.hypot(dx,dy)>8){gesture.moved=true;clearTimeout(holdStaff)}if(gesture.handle&&range){e.preventDefault();let q=nearest(e),old=range[gesture.handle];if(old.i!==q.i||Math.abs(old.t-q.t)>EPS){range[gesture.handle]={i:q.i,t:q.t};update(false)}}else if(gesture.moved){score.scrollLeft=gesture.left-dx;score.scrollTop=gesture.top-dy}});score.addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;clearTimeout(holdStaff);if(!gesture||gesture.id!==e.pointerId)return;let g=gesture;gesture=null;if(g.moved||g.long||g.handle)return;let p=point(e),q=nearest(e);active=q.i;range=null;let hit=layoutCache.events.find(a=>a.i===active&&p.x>=a.x&&p.x<=a.x+a.w);if(hit){eventSel=hit.e;mode='select'}else{eventSel=null;pos=mode==='select'?q.j:clamp(q.j+(p.x>q.x?1:0),0,S().notes.length)}show();update()});score.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;clearTimeout(holdStaff);gesture=null});
+#kb .keyboardBand > #pitches {
+  flex: 1 1 0;
+  min-width: 0;
+}
+#documentTitle {
+  max-width: 100%;
+}
+</style>
+  </head>
+  <body>
+    <main id="pane">
+      <header>
+        <div>
+          <b id="documentTitle">MusicNotes2027</b>
+          <div id="status"></div>
+        </div>
+        <nav id="fileActions" aria-label="Score files">
+          <button id="newScore" class="desktopAction">New</button>
+          <button id="openScore" class="desktopAction">Open</button>
+          <button id="scores">Saved scores</button>
+          <button id="saveScore">Save</button>
+          <button id="moreScore" aria-label="Score options">•••</button>
+          <button id="show">Keyboard</button>
+        </nav>
+      </header>
+      <div id="score" tabindex="0" aria-label="Music staff editor"></div>
+    </main>
+    <section id="kb">
+      <div class="row" id="tools"></div>
+      <div class="row" id="sigs"></div>
+      <div class="row" id="pitches"></div>
+      <div class="row" id="rhythm"></div>
+      <div class="row" id="bottom"></div>
+    </section>
+    <div id="synth" hidden></div>
+    <dialog id="library" aria-labelledby="libraryTitle">
+      <div class="libTop">
+        <h2 id="libraryTitle">Saved scores</h2>
+        <button id="exitLibrary">Done</button>
+      </div>
+      <div class="libTop" id="libraryActions">
+        <button id="libraryNew">+ New</button
+        ><button id="libraryOpen">Open file</button
+        ><button id="selectScores">Select</button>
+      </div>
+      <div class="libTop" id="selectionActions" hidden>
+        <strong id="selectedCount"></strong
+        ><button id="deleteScores">Delete</button
+        ><button id="cancelSelect">Cancel</button>
+      </div>
+      <label class="pathSwitch"
+        ><input type="checkbox" class="pathPref" /> Show full file paths</label
+      >
+      <div id="scoreList"></div>
+    </dialog>
+    <dialog id="sheet" aria-labelledby="sheetTitle">
+      <div class="libTop">
+        <h2 id="sheetTitle"></h2>
+        <button id="closeSheet" aria-label="Close">×</button>
+      </div>
+      <div id="sheetBody"></div>
+    </dialog>
+    <output id="notice" role="status" hidden></output>
+    <input id="fileInput" type="file" accept=".musicnotes,.json" hidden />
+    <script>const scoreFormats = {
+  musicnotes: ["MusicNotes · editable score", "application/octet-stream"],
+  mid: ["MIDI · note data", "audio/midi"],
+  wav: ["WAV · rendered audio", "audio/wav"],
+  musicxml: ["MusicXML · notation", "application/vnd.recordare.musicxml+xml"],
+};
+function exportMidi() {
+  return download7("score.mid", encodeMidi(staffs, synth), "audio/midi");
+}
+function exportXML() {
+  return download7(
+    "score.musicxml",
+    encodeXML(staffs, events),
+    "application/xml",
+  );
+}
 
-function tupletRatio(n){return n?2**Math.floor(Math.log2(n-1))/n:1}
-function octShift(s,n){if(n.type==='rest')return 0;let delta=n.d-base(s);return delta>18?(delta>25?14:7):delta< -10?(delta< -17?-14:-7):0}
-function makeBeams(s){let map=new Map(),group=[];function flush(){if(group.length>1){let ys=group.map(q=>40-(q.n.d-octShift(s,q.n)-base(s))*5),up=ys.reduce((a,b)=>a+b,0)/ys.length>=20,bg={q:group,up,sy:up?Math.min(...ys)-31:Math.max(...ys)+31};group.forEach(q=>map.set(q.j,bg))}group=[]}for(let q of timeline(s)){if(group.length&&events.some(e=>e.t>group[group.length-1].t+EPS&&e.t<=q.t+EPS))flush();if(q.n.type==='rest'||q.n.den<8||pieces(q.n,q.t).length>1){flush();continue}group.push(q);if(group.length>=beamSize)flush()}flush();return map}
-function menu(title,values,fn,custom=true){document.querySelector('.menu7')?.remove();let m=document.createElement('div');m.className='menu7';let h=document.createElement('b');h.textContent=title;m.append(h,document.createElement('br'));for(let v of values){let b=document.createElement('button');b.textContent=v;b.onclick=()=>{fn(v);m.remove()};m.append(b)}if(custom){let b=document.createElement('button');b.textContent='…';b.onclick=()=>{let n=Number(prompt('Custom number'));if(Number.isInteger(n)&&n>=2&&n<=128)fn(n);m.remove()};m.append(b)}let c=document.createElement('button');c.textContent='Cancel';c.onclick=()=>m.remove();m.append(c);document.body.append(m)}
-let tb=button('tools','/','Tuplets',()=>menu('Tuplet size (0 = off)',[0,...Array.from({length:12},(_,i)=>i+2)],n=>{tuplet=n;tb.textContent=n?'/'+n:'/';for(let q of selectedNotes()){q.tuplet=n;q.dur=dur(q.den,q.dots)*tupletRatio(n)}update()}));button('tools','♫̅','Beam group size',()=>menu('Notes per beam group',[2,3,4,5,6,7,8,9,10,11,12,13],n=>{beamSize=n;update()}));button('tools','Inst','Assign staff to instrument',()=>menu('Instrument group',[...new Set(staffs.map(s=>s.instrument)),instrumentNext],n=>{S().instrument=n;instrumentNext=Math.max(instrumentNext,n+1);update()},false));
-for(let [label,cls] of [['↑','up'],['↓','down'],['←','left'],['→','right'],['⌫','delete'],['⌄','hide']]){let b=[...$('bottom').children].find(b=>b.textContent===label);if(b)b.classList.add(cls)}
-function download7(name,data,type){
-  if(window.webkit?.messageHandlers?.saveScore){
-    const reader=new FileReader();
-    reader.onload=()=>window.webkit.messageHandlers.saveScore.postMessage({name,base64:reader.result.split(",")[1]});
-    reader.onerror=()=>alert("Could not prepare the score.");
-    reader.readAsDataURL(new Blob([data],{type}));
+async function renderWav(doc) {
+  const rate = 44100,
+    beat = 60 / doc.synth.tempo;
+  const length =
+    Math.max(...doc.staffs.map((s) => timeAt(s, s.notes.length))) * beat;
+  if (!length) throw Error("Add notes before exporting audio.");
+  if (length > 600)
+    throw Error("WAV export supports up to 10 minutes per score.");
+  const count = Math.ceil((length + doc.synth.release + 0.05) * rate);
+  const ctx = new OfflineAudioContext(1, count, rate);
+  const mix = ctx.createDynamicsCompressor();
+  mix.threshold.value = -12;
+  mix.knee.value = 18;
+  mix.ratio.value = 5;
+  mix.connect(ctx.destination);
+  for (const staff of doc.staffs)
+    for (const { n, t } of timeline(staff)) {
+      if (n.type === "note")
+        voice(
+          n,
+          t * beat,
+          n.dur * beat,
+          doc.synth.volume / Math.sqrt(doc.staffs.length),
+          ctx,
+          mix,
+          doc.synth,
+        );
+    }
+  const samples = (await ctx.startRendering()).getChannelData(0);
+  const bytes = new Uint8Array(44 + count * 2),
+    view = new DataView(bytes.buffer);
+  const u32 = (at, n) => view.setUint32(at, n, true),
+    u16 = (at, n) => view.setUint16(at, n, true);
+  const tag = (at, s) => bytes.set(new TextEncoder().encode(s), at);
+  tag(0, "RIFF");
+  u32(4, bytes.length - 8);
+  tag(8, "WAVEfmt ");
+  u32(16, 16);
+  u16(20, 1);
+  u16(22, 1);
+  u32(24, rate);
+  u32(28, rate * 2);
+  u16(32, 2);
+  u16(34, 16);
+  tag(36, "data");
+  u32(40, count * 2);
+  for (let i = 0; i < count; i++)
+    view.setInt16(
+      44 + i * 2,
+      Math.round(clamp(samples[i], -1, 1) * 32767),
+      true,
+    );
+  return bytes;
+}
+const isPhonePlatform = () =>
+  /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ||
+  !!window.AndroidSave ||
+  !!window.webkit?.messageHandlers?.saveScore;
+function leaf(path) {
+  return path.split(/[\\/]/).pop();
+}
+async function download7(name, data, type, options = {}) {
+  const native = window.__TAURI__,
+    ext = name.split(".").pop();
+  const filter = {
+    name: scoreFormats[ext][0].split(" ·")[0],
+    extensions: [ext],
+  };
+  if (native) {
+    const path =
+      options.path ||
+      (await native.dialog.save({ defaultPath: name, filters: [filter] }));
+    if (!path) return null;
+    const bytes =
+      typeof data === "string" ? new TextEncoder().encode(data) : data;
+    await native.fs.writeFile(path, bytes);
+    return {
+      path,
+      name: path.startsWith("content:") ? name : leaf(path),
+      message: "Saved",
+    };
+  }
+  const file = new File([data], name, { type });
+  const ios = window.webkit?.messageHandlers?.saveScore;
+  if (window.AndroidSave || ios) {
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(",")[1]);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+    if (options.picker) {
+      return new Promise((resolve, reject) => {
+        window.musicNotesFileResult = (path, error) => {
+          delete window.musicNotesFileResult;
+          if (error) reject(Error(error));
+          else
+            resolve(
+              path
+                ? {
+                    path,
+                    name: path.startsWith("content:") ? name : leaf(path),
+                    message: "Saved",
+                  }
+                : null,
+            );
+        };
+        if (ios) ios.postMessage({ name, base64 });
+        else window.AndroidSave.save(name, base64);
+      });
+    }
+    if (ios) ios.postMessage({ name, base64 });
+    else window.AndroidSave.save(name, base64);
+    return { name, message: "Choose a location in Files" };
+  }
+  if (options.picker && (options.handle || window.showSaveFilePicker)) {
+    const handle =
+      options.handle ||
+      (await window.showSaveFilePicker({ suggestedName: name }));
+    const writer = await handle.createWritable();
+    try {
+      await writer.write(file);
+      await writer.close();
+    } catch (error) {
+      await writer.abort().catch(() => {});
+      throw error;
+    }
+    return { name: handle.name, handle, message: "Saved" };
+  }
+  if (
+    options.picker &&
+    navigator.canShare?.({ files: [file] }) &&
+    navigator.share
+  ) {
+    await navigator.share({ files: [file] });
+    return { name, message: "Shared" };
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  return { name, message: "Download started" };
+}
+</script>
+    <script>const $ = (id) => document.getElementById(id),
+  letters = "CDEFGAB",
+  semi = [0, 2, 4, 5, 7, 9, 11],
+  sharp = "FCGDAEB",
+  flat = "BEADGCF",
+  keyNames = [
+    "C♭",
+    "G♭",
+    "D♭",
+    "A♭",
+    "E♭",
+    "B♭",
+    "F",
+    "C",
+    "G",
+    "D",
+    "A",
+    "E",
+    "B",
+    "F♯",
+    "C♯",
+  ];
+let inputMode = "ionian";
+let tuplet = 0,
+  beamSize = 4,
+  staffGap = 1,
+  instrumentNext = 2;
+let duration = 4,
+  dots = 0,
+  dotCycle = 1,
+  inputSig = 0,
+  keyMode = false,
+  zoom = 1,
+  defaultZoom = readZoom(),
+  playing = false,
+  voices = [],
+  timer;
+let staffs = [
+    {
+      id: 1,
+      instrument: 1,
+      clef: "G",
+      line: 2,
+      sig: 0,
+      notes: [],
+      join: "bracket",
+    },
+  ],
+  nextId = 2,
+  active = 0,
+  pos = 0,
+  mode = "insert",
+  sound = true,
+  audio;
+function readZoom() {
+  try {
+    return Math.max(
+      0.35,
+      Math.min(3, Number(localStorage.getItem("musicZoom")) || 1),
+    );
+  } catch {
+    return 1;
+  }
+}
+function saveZoom(v) {
+  try {
+    localStorage.setItem("musicZoom", v);
+  } catch {}
+}
+zoom = defaultZoom;
+const S = () => staffs[active],
+  clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+  acc = (d, s = S().sig, m = "ionian") =>
+    signatureInfo(s, m).map[((d % 7) + 7) % 7] || 0,
+  midi = (d) => 12 * (Math.floor(d / 7) + 1) + semi[d % 7] + acc(d),
+  ns = "http://www.w3.org/2000/svg";
+const modes = {
+  ionian: ["Ionian (major)", [0, 2, 4, 5, 7, 9, 11]],
+  dorian: ["Dorian", [0, 2, 3, 5, 7, 9, 10]],
+  phrygian: ["Phrygian", [0, 1, 3, 5, 7, 8, 10]],
+  lydian: ["Lydian", [0, 2, 4, 6, 7, 9, 11]],
+  mixolydian: ["Mixolydian", [0, 2, 4, 5, 7, 9, 10]],
+  aeolian: ["Aeolian (natural minor)", [0, 2, 3, 5, 7, 8, 10]],
+  locrian: ["Locrian", [0, 1, 3, 5, 6, 8, 10]],
+  harmonicMinor: ["Harmonic minor", [0, 2, 3, 5, 7, 8, 11]],
+  melodicMinor: ["Melodic minor (ascending)", [0, 2, 3, 5, 7, 9, 11]],
+  harmonicMajor: ["Harmonic major", [0, 2, 4, 5, 7, 8, 11]],
+  wholeTone: ["Whole tone", [0, 2, 4, 6, 8, 10], [0, 1, 2, 3, 4, 5]],
+  diminished: [
+    "Diminished (whole–half)",
+    [0, 2, 3, 5, 6, 8, 9, 11],
+    [0, 1, 2, 3, 4, 5, 5, 6],
+  ],
+  halfWhole: [
+    "Diminished (half–whole)",
+    [0, 1, 3, 4, 6, 7, 9, 10],
+    [0, 1, 2, 2, 3, 4, 5, 6],
+  ],
+  locrianDim: ["Locrian diminished (♭♭7)", [0, 1, 3, 5, 6, 8, 9]],
+  ultralocrian: ["Ultralocrian", [0, 1, 3, 4, 6, 8, 9]],
+  doubleHarmonic: ["Double harmonic major", [0, 1, 4, 5, 7, 8, 11]],
+};
+const sigCache = new Map();
+function signatureInfo(n, m = "ionian") {
+  let cacheKey = n + ":" + m;
+  if (sigCache.has(cacheKey)) return sigCache.get(cacheKey);
+  let name = keyNames[n + 7],
+    root = letters.indexOf(name[0]),
+    rootAcc = name.includes("♯") ? 1 : name.includes("♭") ? -1 : 0,
+    [label, intervals, offsets] = modes[m] || modes.ionian;
+  let entries = intervals.map((v, i) => {
+      let k = root + (offsets ? offsets[i] : i),
+        l = k % 7;
+      return {
+        l,
+        a: semi[root] + rootAcc + v - semi[l] - 12 * Math.floor(k / 7),
+      };
+    }),
+    map = Array(7).fill(0),
+    explicit = [];
+  for (let l = 0; l < 7; l++) {
+    let es = entries.filter((e) => e.l === l);
+    if (es.length === 1) map[l] = es[0].a;
+  }
+  if (m === "harmonicMinor" || m === "melodicMinor") {
+    let parent = signatureInfo(n, "aeolian").map;
+    for (let l = 0; l < 7; l++)
+      if (parent[l] !== 0 && map[l] === 0) explicit.push(l);
+  }
+  let symbols = [];
+  for (let l of flat) {
+    let i = letters.indexOf(l);
+    if (map[i] < 0) symbols.push({ l: i, a: map[i] });
+  }
+  for (let l of sharp) {
+    let i = letters.indexOf(l);
+    if (map[i] > 0) symbols.push({ l: i, a: map[i] });
+  }
+  for (let l of explicit) symbols.push({ l, a: 0 });
+  let result = { entries, map, symbols };
+  sigCache.set(cacheKey, result);
+  return result;
+}
+function accidentalGlyph(a) {
+  return a === 0
+    ? "♮"
+    : a === 2
+      ? "𝄪"
+      : a === -2
+        ? "𝄫"
+        : (a > 0 ? "♯" : "♭").repeat(Math.abs(a));
+}
+function inputAcc(d) {
+  return acc(d, inputSig, inputMode);
+}
+function pitchLabel(d, a) {
+  return (
+    letters[d % 7] +
+    (a === 0 ? "N" : a > 0 ? "#".repeat(a) : "b".repeat(-a)) +
+    Math.floor(d / 7)
+  );
+}
+function pitchEntries() {
+  let es = signatureInfo(inputSig, inputMode).entries;
+  let out = [];
+  for (let d = 5; d <= 56; d++)
+    for (let e of es.filter((e) => e.l === d % 7).sort((a, b) => a.a - b.a))
+      out.push({ d, a: e.a });
+  return out.sort(
+    (a, b) =>
+      12 * Math.floor(a.d / 7) +
+      semi[a.d % 7] +
+      a.a -
+      12 * Math.floor(b.d / 7) -
+      semi[b.d % 7] -
+      b.a,
+  );
+}
+function svg(tag, attrs = {}, txt) {
+  let e = document.createElementNS(ns, tag);
+  for (let [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (txt !== undefined) e.textContent = txt;
+  return e;
+}
+function button(row, label, title, fn, id) {
+  let b = document.createElement("button");
+  b.textContent = label;
+  b.title = title;
+  b.setAttribute("aria-label", title);
+  if (id) b.id = id;
+  b.onclick = fn;
+  $(row).append(b);
+  return b;
+}
+let master;
+function audioOut() {
+  if (!master) {
+    master = audio.createDynamicsCompressor();
+    master.threshold.value = -12;
+    master.knee.value = 18;
+    master.ratio.value = 5;
+    master.connect(audio.destination);
+  }
+  return master;
+}
+function play(d, a = inputAcc(d)) {
+  if (!sound) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    voice({ d, a }, audio.currentTime, 0.3, Math.min(0.9, synth.volume * 1.6));
+  } catch (e) {
+    console.warn(e);
+  }
+}
+function base(s) {
+  return (s.clef === "G" ? 32 : s.clef === "F" ? 24 : 28) - 2 * (s.line - 1);
+} // G4, F3, C4 at chosen line
+function choose(i, p = 0) {
+  range = null;
+  eventSel = null;
+  active = i;
+  pos = clamp(
+    p,
+    0,
+    mode === "select" ? Math.max(0, S().notes.length - 1) : S().notes.length,
+  );
+  update();
+  show();
+}
+function change(fn) {
+  fn();
+  update();
+}
+function add() {
+  range = null;
+  eventSel = null;
+  let s = S();
+  staffs.splice(active + 1, 0, {
+    id: nextId++,
+    instrument: s.instrument,
+    clef: s.clef,
+    line: s.line,
+    sig: s.sig,
+    sigMode: s.sigMode,
+    notes: [],
+    join: s.join,
+  });
+  active++;
+  pos = 0;
+  update();
+}
+function remove() {
+  range = null;
+  eventSel = null;
+  if (staffs.length === 1) return;
+  if (S().notes.length && !confirm("Remove this staff and its notes?")) return;
+  staffs.splice(active, 1);
+  active = Math.min(active, staffs.length - 1);
+  pos = 0;
+  update();
+}
+function clef(c) {
+  change(() => {
+    S().clef = c;
+    S().line = c === "G" ? 2 : c === "F" ? 4 : 3;
+  });
+}
+function clefMove(delta) {
+  if (S().clef === "C")
+    change(() => (S().line = clamp(S().line + delta, 1, 5)));
+}
+function join(t) {
+  for (let s of staffs) s.join = t;
+  update();
+}
+function note(d, a = inputAcc(d)) {
+  return {
+    type: "note",
+    d,
+    a,
+    dur: dur(duration, dots) * tupletRatio(tuplet),
+    den: duration,
+    dots,
+    tuplet,
+  };
+}
+function insertItem(n) {
+  range = null;
+  eventSel = null;
+  let a = S().notes;
+  if (mode === "select" && a[pos]) a[pos] = n;
+  else {
+    a.splice(pos, 0, n);
+    if (mode === "insert") pos++;
+  }
+  if (n.type !== "rest") play(n.d, n.a);
+  update(true);
+}
+function enter(d, a = inputAcc(d)) {
+  insertItem(note(d, a));
+}
+function enterRest() {
+  insertItem({
+    type: "rest",
+    dur: dur(duration, dots) * tupletRatio(tuplet),
+    den: duration,
+    dots,
+    tuplet,
+  });
+}
+function toggle() {
+  range = null;
+  eventSel = null;
+  if (mode === "insert") {
+    mode = "select";
+    pos = clamp(pos - 1, 0, Math.max(0, S().notes.length - 1));
+  } else {
+    mode = "insert";
+    pos = Math.min(S().notes.length, pos + (S().notes.length ? 1 : 0));
+  }
+  update();
+}
+button("tools", "+", "Add staff below", add);
+button("tools", "−", "Remove staff", remove);
+button("tools", "{", "Toggle grand staff brace", () => join("brace"), "brace");
+button(
+  "tools",
+  "[",
+  "Toggle straight staff bracket",
+  () => join("bracket"),
+  "bracket",
+);
+button("tools", "𝄞", "Treble clef", () => clef("G"), "G");
+button("tools", "𝄢", "Bass clef", () => clef("F"), "F");
+button("tools", "𝄡", "Movable C clef", () => clef("C"), "C");
+button("tools", "♮↑", "Move C clef up", () => clefMove(1), "cup");
+button("tools", "♮↓", "Move C clef down", () => clefMove(-1), "cdown");
+button(
+  "tools",
+  "♫",
+  "Toggle sound",
+  () => {
+    sound = !sound;
+    update();
+  },
+  "mute",
+);
+function sigGlyph(n) {
+  let v = svg("svg", { viewBox: "0 0 44 48" }),
+    symbols = signatureInfo(n, inputMode).symbols;
+  if (!symbols.length) symbols = [{ l: 3, a: 0 }];
+  let count = symbols.length,
+    dx = Math.min(9, 32 / Math.max(1, count - 1));
+  for (let [i, q] of symbols.entries()) {
+    let l = letters[q.l],
+      steps =
+        q.a < 0
+          ? { B: 4, E: 1, A: 5, D: 2, G: 6, C: 3, F: 7 }
+          : { F: 0, C: 3, G: -1, D: 2, A: 5, E: 1, B: 4 };
+    v.append(
+      svg(
+        "text",
+        {
+          x: 22 + (i - (count - 1) / 2) * dx,
+          y: count === 1 ? 29 : 13 + steps[l] * 3.5,
+          "text-anchor": "middle",
+          "font-size": count === 1 ? 27 : count > 4 ? 12 : 17,
+          fill: "currentColor",
+        },
+        accidentalGlyph(q.a),
+      ),
+    );
+  }
+  return v;
+}
+function refreshSigs() {
+  let row = $("sigs"),
+    old = row.scrollLeft;
+  row.textContent = "";
+  for (let n = -7; n <= 7; n++) {
+    let b = button(
+      "sigs",
+      "",
+      keyNames[n + 7] + " " + modes[inputMode][0],
+      () => keyChange(n),
+    );
+    b.className = "sig";
+    b.dataset.n = n;
+    b.append(sigGlyph(n));
+  }
+  row.scrollLeft = old;
+}
+button("bottom", "│", "Toggle insertion/note select", toggle, "mode");
+button(
+  "tools",
+  "♯",
+  "Insert key signature",
+  () => {
+    keyMode = !keyMode;
+    update();
+  },
+  "keyMode",
+);
+button("tools", "▶", "Play all staves", playAll, "play");
+button("bottom", "⌫", "Delete", del);
+let space = button("bottom", "│", "Space: insert bar line", bar);
+space.classList.add("wide");
+button("bottom", "↑", "Up", () => arrow(0, 1));
+button("bottom", "←", "Left", () => arrow(-1, 0));
+button("bottom", "↓", "Down", () => arrow(0, -1));
+button("bottom", "→", "Right", () => arrow(1, 0));
+let z = button(
+  "tools",
+  "⊙",
+  "Reset zoom; hold to set default",
+  () => {
+    if (!held) setZoom(defaultZoom);
+  },
+  "zoom",
+);
+button("bottom", "⌄", "Hide keyboard", hide);
+for (let id of ["zoom", "keyMode", "play"].reverse()) $("tools").prepend($(id));
+let hold,
+  held = false;
+z.addEventListener("pointerdown", () => {
+  held = false;
+  hold = setTimeout(() => {
+    held = true;
+    openZoomMenu();
+  }, 500);
+});
+for (let e of ["pointerup", "pointercancel", "pointerleave"])
+  z.addEventListener(e, () => clearTimeout(hold));
+z.addEventListener("contextmenu", (e) => {
+  e.preventDefault();
+  held = true;
+  openZoomMenu();
+});
+function openZoomMenu() {
+  document.getElementById("zoomMenu")?.remove();
+  let m = document.createElement("div");
+  m.id = "zoomMenu";
+  m.innerHTML =
+    "<b>Default zoom</b><p>Current zoom: " + Math.round(zoom * 100) + "%</p>";
+  for (let [label, fn] of [
+    [
+      "Use current zoom",
+      () => {
+        defaultZoom = zoom;
+        saveZoom(zoom);
+      },
+    ],
+    [
+      "Restore 100%",
+      () => {
+        defaultZoom = 1;
+        saveZoom(1);
+        setZoom(1);
+      },
+    ],
+    ["Cancel", () => {}],
+  ]) {
+    let b = document.createElement("button");
+    b.textContent = label;
+    b.onclick = () => {
+      fn();
+      m.remove();
+    };
+    m.append(b);
+  }
+  document.body.append(m);
+}
+function setZoom(v) {
+  zoom = clamp(v, 0.35, 3);
+  draw(false);
+}
+let pinch = null;
+const score = $("score");
+score.addEventListener(
+  "wheel",
+  (e) => {
+    if (e.ctrlKey) {
+      e.preventDefault();
+      setZoom(zoom * Math.exp(-e.deltaY * 0.01));
+    }
+  },
+  { passive: false },
+);
+const dens = [1, 2, 4, 8, 16, 32, 64, 128];
+function rhythmIcon(den, dot) {
+  let v = svg("svg", { viewBox: "0 0 42 42", width: "100%", height: "100%" });
+  v.append(
+    svg("ellipse", {
+      cx: 15,
+      cy: 29,
+      rx: 6,
+      ry: 4,
+      fill: den <= 2 ? "none" : "currentColor",
+      stroke: "currentColor",
+      "stroke-width": 2,
+      transform: "rotate(-18 15 29)",
+    }),
+  );
+  if (den > 1)
+    v.append(
+      svg("line", {
+        x1: 20,
+        x2: 20,
+        y1: 28,
+        y2: 5,
+        stroke: "currentColor",
+        "stroke-width": 1.7,
+      }),
+    );
+  for (let i = 0; i < Math.max(0, Math.log2(den) - 2); i++)
+    v.append(
+      svg("path", {
+        d: `M20 ${5 + i * 3.8} q12 5 5 9`,
+        fill: "none",
+        stroke: "currentColor",
+        "stroke-width": 1.6,
+      }),
+    );
+  for (let i = 0; i < dot; i++)
+    v.append(
+      svg("circle", { cx: 25 + i * 4.5, cy: 29, r: 1.5, fill: "currentColor" }),
+    );
+  return v;
+}
+let levelRows = [],
+  levelScrollTimer = 0;
+function restArt(g, x, y, den, dot, color = "currentColor") {
+  let attrs = { fill: color };
+  if (den === 1 || den === 2) {
+    g.append(
+      svg("rect", {
+        x: x - 7,
+        y: y + (den === 1 ? -10 : -5),
+        width: 14,
+        height: 5,
+        ...attrs,
+      }),
+    );
+  } else if (den === 4) {
+    g.append(
+      svg("path", {
+        d: `M${x - 3} ${y - 14} l9 10 -6 5 5 8 q-9 -4 -7 5 l3 4`,
+        fill: "none",
+        stroke: color,
+        "stroke-width": 3.1,
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round",
+      }),
+    );
+  } else {
+    let count = Math.log2(den) - 2,
+      top = y - 9 - (count - 1) * 3;
+    g.append(
+      svg("path", {
+        d: `M${x + 6} ${top} L${x - 3} ${y + 13 + (count - 1) * 2}`,
+        stroke: color,
+        "stroke-width": 1.8,
+        fill: "none",
+      }),
+    );
+    for (let i = 0; i < count; i++) {
+      let yy = top + i * 6,
+        xx = x + 6 - i * 1.4;
+      g.append(
+        svg("path", {
+          d: `M${xx} ${yy} q-7 6 -10 0`,
+          fill: "none",
+          stroke: color,
+          "stroke-width": 1.7,
+        }),
+        svg("circle", { cx: xx - 10, cy: yy - 1, r: 2.7, ...attrs }),
+      );
+    }
+  }
+  for (let i = 0; i < dot; i++)
+    g.append(
+      svg("circle", { cx: x + 12 + i * 4, cy: y - 2, r: 1.5, ...attrs }),
+    );
+}
+function restIcon(den, dot) {
+  let v = svg("svg", { viewBox: "0 0 42 42", width: "100%", height: "100%" });
+  restArt(v, 16, 21, den, dot);
+  return v;
+}
+function gridWidth() {
+  let p = $("pitches");
+  if (p.clientWidth)
+    p.style.setProperty(
+      "--keyw",
+      Math.max(12, (p.clientWidth - 9 * 4) / 10) + "px",
+    );
+}
+function goLevel(den, dot) {
+  let i = levelRows.findIndex((v) => v.den === den && v.dot === dot);
+  if (i >= 0) {
+    let p = $("pitches");
+    p.scrollTop = levelRows[Math.max(0, i - 1)].el.offsetTop;
+  }
+}
+function rhythms(preserve = true) {
+  let row = $("rhythm"),
+    p = $("pitches"),
+    oldX = p.scrollLeft,
+    oldTop = p.scrollTop,
+    oldFirst = levelRows.reduce(
+      (best, q) =>
+        !best ||
+        Math.abs(q.el.offsetTop - oldTop) < Math.abs(best.el.offsetTop - oldTop)
+          ? q
+          : best,
+      null,
+    );
+  row.textContent = "";
+  p.textContent = "";
+  levelRows = [];
+  dots = duration === 1 ? 0 : Math.min(dots, dotCycle);
+  let vals = [];
+  for (let den of dens)
+    for (let dot = 0; dot <= (den === 1 ? 0 : dotCycle); dot++)
+      vals.push([den, dot]);
+  vals.sort((a, b) => dur(...a) - dur(...b));
+  let db = button(
+    "rhythm",
+    dotCycle ? "•".repeat(dotCycle) : "0",
+    "Show up to this many dots",
+    () => {
+      dotCycle = (dotCycle + 1) % 3;
+      rhythms();
+      update();
+    },
+  );
+  db.className = "dotToggle";
+  let hint = document.createElement("span");
+  hint.className = "rhythmHint";
+  hint.textContent = "↑ shorter · ↓ longer · ← → pitch";
+  row.append(hint);
+  let pitches = pitchEntries();
+  for (let [den, dot] of vals) {
+    let level = document.createElement("div");
+    level.className = "pitchlevel";
+    level.dataset.den = den;
+    level.dataset.dot = dot;
+    p.append(level);
+    levelRows.push({ den, dot, el: level });
+    let icon = rhythmIcon(den, dot);
+    icon.classList.add("durationIcon");
+    for (let { d, a } of pitches) {
+      let l = letters[d % 7],
+        b = document.createElement("button");
+      b.className =
+        "pitch " +
+        l.toLowerCase() +
+        (Math.floor(d / 7) % 2 === 0 ? " even" : "");
+      b.dataset.d = d;
+      b.dataset.a = a;
+      b.dataset.den = den;
+      b.dataset.dot = dot;
+      let label = document.createElement("span");
+      label.className = "label";
+      label.textContent = pitchLabel(d, a);
+      b.title = label.textContent + " · 1/" + den + " · " + dot + " dots";
+      b.append(icon.cloneNode(true), label);
+      b.onclick = () => {
+        duration = den;
+        dots = dot;
+        enter(d, a);
+      };
+      level.append(b);
+    }
+    let rest = document.createElement("button");
+    rest.className = "restkey";
+    rest.title = "Rest · 1/" + den + " · " + dot + " dots";
+    let ri = restIcon(den, dot);
+    ri.classList.add("durationIcon");
+    let label = document.createElement("span");
+    label.className = "label";
+    label.textContent = "Rest";
+    rest.append(ri, label);
+    rest.onclick = () => {
+      duration = den;
+      dots = dot;
+      enterRest();
+    };
+    level.append(rest);
+  }
+  gridWidth();
+  p.scrollLeft = oldX;
+  if (preserve && oldFirst) {
+    let r = levelRows.find(
+      (q) =>
+        q.den === oldFirst.den && q.dot === Math.min(oldFirst.dot, dotCycle),
+    );
+    if (r) p.scrollTop = r.el.offsetTop;
+    else goLevel(duration, dots);
+  } else goLevel(duration, dots);
+}
+$("pitches").addEventListener(
+  "wheel",
+  (e) => {
+    if (e.shiftKey) {
+      e.preventDefault();
+      $("pitches").scrollLeft += e.deltaY;
+    }
+  },
+  { passive: false },
+);
+let events = [],
+  eventSel = null,
+  range = null,
+  layoutCache = null,
+  playStart = 0,
+  raf = 0;
+const EPS = 1e-7,
+  dur = (den, dots) => (4 / den) * (2 - 2 ** -dots);
+function timeAt(s, p) {
+  return s.notes.slice(0, p).reduce((t, n) => t + (n.dur || 0), 0);
+}
+function timeline(s) {
+  let t = 0;
+  return s.notes.map((n, j) => {
+    let a = { n, j, t, end: t + n.dur };
+    t = a.end;
+    return a;
+  });
+}
+function selectedNotes() {
+  if (range) {
+    let lo = Math.min(range.a.i, range.b.i),
+      hi = Math.max(range.a.i, range.b.i),
+      a = Math.min(range.a.t, range.b.t),
+      b = Math.max(range.a.t, range.b.t);
+    return staffs.slice(lo, hi + 1).flatMap((s) =>
+      timeline(s)
+        .filter((q) => q.t >= a - EPS && q.t <= b + EPS)
+        .map((q) => q.n),
+    );
+  }
+  return mode === "select" && !eventSel && S().notes[pos]
+    ? [S().notes[pos]]
+    : [];
+}
+function bar() {
+  let t = timeAt(S(), pos + (mode === "select" && S().notes[pos] ? 1 : 0));
+  if (!events.some((e) => e.type === "bar" && Math.abs(e.t - t) < EPS))
+    events.push({ type: "bar", t });
+  eventSel = null;
+  range = null;
+  update(true);
+}
+function keyChange(n) {
+  inputSig = n;
+  if (keyMode) {
+    let t = timeAt(S(), pos);
+    let e = events.find((e) => e.type === "key" && Math.abs(e.t - t) < EPS);
+    if (e) Object.assign(e, { sig: n, scale: inputMode });
+    else events.push({ type: "key", t, sig: n, scale: inputMode });
+    keyMode = false;
+  }
+  rhythms();
+  update(true);
+}
+function eventMove(x) {
+  let e = eventSel;
+  if (!e) return;
+  let times = [
+    ...new Set([
+      0,
+      ...staffs.flatMap((s) => timeline(s).flatMap((q) => [q.t, q.end])),
+    ]),
+  ].sort((a, b) => a - b);
+  let next =
+    x > 0
+      ? times.find((t) => t > e.t + EPS)
+      : times
+          .slice()
+          .reverse()
+          .find((t) => t < e.t - EPS);
+  if (next !== undefined) e.t = next;
+}
+function arrow(x, y) {
+  let a = S().notes;
+  if (eventSel) {
+    if (x) eventMove(x);
+  } else if (mode === "select") {
+    let list = selectedNotes();
+    if (y) {
+      for (let n of list) {
+        if (n.type === "rest") continue;
+        n.d = clamp(n.d + y, 5, 56);
+        n.a = inputAcc(n.d);
+      }
+      if (list.length === 1 && list[0].type !== "rest")
+        play(list[0].d, list[0].a);
+    } else if (!range && a.length) {
+      let j = clamp(pos + x, 0, a.length - 1);
+      [a[pos], a[j]] = [a[j], a[pos]];
+      pos = j;
+    }
+  } else if (x) pos = clamp(pos + x, 0, a.length);
+  else {
+    active = clamp(active - y, 0, staffs.length - 1);
+    pos = clamp(pos, 0, S().notes.length);
+  }
+  update(true);
+}
+function chromatic(d) {
+  for (let n of selectedNotes()) if (n.type !== "rest") n.a += d;
+  update();
+}
+function del() {
+  if (eventSel) {
+    events = events.filter((e) => e !== eventSel);
+    eventSel = null;
+  } else if (range) {
+    let selected = new Set(selectedNotes());
+    for (let s of staffs) s.notes = s.notes.filter((n) => !selected.has(n));
+    range = null;
+    pos = clamp(pos, 0, S().notes.length);
+  } else if (mode === "select") {
+    S().notes.splice(pos, 1);
+    pos = clamp(pos, 0, Math.max(0, S().notes.length - 1));
+  } else if (pos > 0) S().notes.splice(--pos, 1);
+  update();
+}
+button("tools", "♯↑", "Chromatic semitone up", () => chromatic(1));
+button("tools", "♭↓", "Chromatic semitone down", () => chromatic(-1));
+const synth = {
+  attack: 0.025,
+  decay: 0.12,
+  sustain: 0.65,
+  release: 0.15,
+  volume: 0.55,
+  wave: "triangle",
+  tempo: 120,
+};
+for (let [idx, [k, min, max, step]] of [
+  ["attack", 0, 1, 0.01],
+  ["decay", 0, 2, 0.01],
+  ["sustain", 0, 1, 0.01],
+  ["release", 0, 2, 0.01],
+  ["volume", 0, 1, 0.01],
+  ["tempo", 40, 240, 1],
+].entries()) {
+  let b = document.createElement("div");
+  b.className = "synthbar";
+  b.tabIndex = 0;
+  b.setAttribute("role", "slider");
+  b.setAttribute("aria-label", k);
+  b.setAttribute("aria-orientation", "vertical");
+  b.setAttribute("aria-valuemin", min);
+  b.setAttribute("aria-valuemax", max);
+  b.style.setProperty(
+    "--tone",
+    ["#29a9d8", "#9568df", "#32b978", "#e68c38", "#557ce8", "#cf567b"][idx],
+  );
+  let f = document.createElement("div"),
+    t = document.createElement("div");
+  f.className = "synthfill";
+  t.className = "synthtext";
+  b.append(f, t);
+  function paint() {
+    f.style.height = (100 * (synth[k] - min)) / (max - min) + "%";
+    t.textContent =
+      k.toUpperCase() +
+      " " +
+      (k === "tempo" ? Math.round(synth[k]) : synth[k].toFixed(2));
+    b.setAttribute("aria-valuenow", synth[k]);
+  }
+  function move(e) {
+    let q = b.getBoundingClientRect();
+    synth[k] = clamp(
+      Math.round(
+        (min + (max - min) * clamp(1 - (e.clientY - q.top) / q.height, 0, 1)) /
+          step,
+      ) * step,
+      min,
+      max,
+    );
+    paint();
+  }
+  b.onpointerdown = (e) => {
+    b.setPointerCapture(e.pointerId);
+    move(e);
+  };
+  b.onpointermove = (e) => {
+    if (b.hasPointerCapture(e.pointerId)) move(e);
+  };
+  b.onkeydown = (e) => {
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) {
+      e.preventDefault();
+      e.stopPropagation();
+      synth[k] = clamp(
+        synth[k] + (["ArrowRight", "ArrowUp"].includes(e.key) ? step : -step),
+        min,
+        max,
+      );
+      paint();
+    }
+  };
+  b.repaint = paint;
+  paint();
+  $("synth").append(b);
+}
+let wave = document.createElement("select");
+for (let w of ["triangle", "sine", "square", "sawtooth"])
+  wave.add(new Option(w, w));
+wave.onchange = () => (synth.wave = wave.value);
+$("synth").append(wave);
+let synthClose = document.createElement("button");
+synthClose.id = "synthClose";
+synthClose.textContent = "×";
+synthClose.title = "Close synthesizer";
+synthClose.onclick = () => {
+  $("synth").hidden = true;
+};
+$("synth").append(synthClose);
+let synthOpen = button(
+  "tools",
+  "Synth",
+  "Open synthesizer controls",
+  () => {
+    let p = $("synth");
+    p.hidden = !p.hidden;
+    if (!p.hidden) placePopup(p, synthOpen);
+  },
+  "synthOpen",
+);
+$("tools").prepend(synthOpen);
+function placePopup(p, b) {
+  let r = b.getBoundingClientRect(),
+    w = p.offsetWidth,
+    h = p.offsetHeight;
+  p.style.left = clamp(r.left, 4, Math.max(4, innerWidth - w - 4)) + "px";
+  p.style.top =
+    clamp(r.top - h - 6, 4, Math.max(4, innerHeight - h - 4)) + "px";
+}
+let modeButton = button(
+  "tools",
+  "Scale",
+  "Choose scale or mode",
+  () => {
+    document.querySelector(".modeMenu")?.remove();
+    let p = document.createElement("div");
+    p.className = "modeMenu";
+    for (let [id, [label]] of Object.entries(modes)) {
+      let b = document.createElement("button");
+      b.textContent = label;
+      b.classList.toggle("active", id === inputMode);
+      b.onclick = () => {
+        inputMode = id;
+        refreshSigs();
+        rhythms();
+        update();
+        p.remove();
+      };
+      p.append(b);
+    }
+    let c = document.createElement("button");
+    c.textContent = "Close";
+    c.onclick = () => p.remove();
+    p.append(c);
+    document.body.append(p);
+    placePopup(p, modeButton);
+  },
+  "scaleMode",
+);
+$("tools").insertBefore(modeButton, synthOpen.nextSibling);
+
+function voice(
+  n,
+  at,
+  len,
+  vol,
+  context = audio,
+  output = audioOut(),
+  settings = synth,
+) {
+  let o = context.createOscillator(),
+    g = context.createGain(),
+    a = Math.min(settings.attack, len),
+    d = Math.min(settings.decay, Math.max(0, len - a)),
+    r = settings.release;
+  o.type = settings.wave;
+  o.frequency.value =
+    440 *
+    2 ** ((12 * (Math.floor(n.d / 7) + 1) + semi[n.d % 7] + n.a - 69) / 12);
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(vol, at + a);
+  g.gain.linearRampToValueAtTime(vol * settings.sustain, at + a + d);
+  g.gain.setValueAtTime(vol * settings.sustain, at + len);
+  g.gain.linearRampToValueAtTime(0, at + len + r);
+  o.connect(g).connect(output);
+  o.start(at);
+  o.stop(at + len + r + 0.01);
+  o.onended = () => {
+    o.disconnect();
+    g.disconnect();
+  };
+  return o;
+}
+function stopAll() {
+  clearTimeout(timer);
+  cancelAnimationFrame(raf);
+  for (let o of voices)
+    try {
+      o.stop();
+    } catch {}
+  voices = [];
+  playing = false;
+  $("play").textContent = "▶";
+  document.getElementById("playhead")?.remove();
+}
+async function playAll() {
+  if (playing) {
+    stopAll();
     return;
   }
-let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function pitchMidi(n){return clamp(12*(Math.floor(n.d/7)+1)+semi[n.d%7]+n.a,0,127)}
-function vlq(n){let a=[n&127];while(n>>=7)a.unshift((n&127)|128);return a}function bytes(n,k){return Array.from({length:k},(_,i)=>(n>>>(8*(k-i-1)))&255)}
-function exportMidi(){let ppq=960,tracks=[],groups=[...new Set(staffs.map(s=>s.instrument))];function track(es){es.sort((a,b)=>a.t-b.t||a.order-b.order);let out=[],last=0;for(let e of es){out.push(...vlq(e.t-last),...e.b);last=e.t}out.push(0,255,47,0);return [77,84,114,107,...bytes(out.length,4),...out]}tracks.push(track([{t:0,order:0,b:[255,81,3,...bytes(Math.round(60000000/synth.tempo),3)]}]));groups.forEach((id,i)=>{let ch=i%15;if(ch>=9)ch++;let es=[{t:0,order:0,b:[192|ch,0]}];for(let s of staffs.filter(s=>s.instrument===id))for(let q of timeline(s)){if(q.n.type==='rest')continue;let p=pitchMidi(q.n);es.push({t:Math.round(q.t*ppq),order:1,b:[144|ch,p,96]},{t:Math.round(q.end*ppq),order:0,b:[128|ch,p,0]})}tracks.push(track(es))});download7('score.mid',new Uint8Array([77,84,104,100,0,0,0,6,0,1,...bytes(tracks.length,2),...bytes(ppq,2),...tracks.flat()]),'audio/midi')}
-function xmlKey(n,m='ionian'){if(m==='ionian')return `<key><fifths>${n}</fifths></key>`;let syms=signatureInfo(n,m).symbols;return syms.length?'<key>'+syms.map(q=>`<key-step>${letters[q.l]}</key-step><key-alter>${q.a}</key-alter>`).join('')+'</key>':'<key><fifths>0</fifths></key>'}
-function exportXML(){let div=10080,groups=[...new Set(staffs.map(s=>s.instrument))],type={1:'whole',2:'half',4:'quarter',8:'eighth',16:'16th',32:'32nd',64:'64th',128:'128th'},ticks=t=>Math.round(t*div),end=Math.max(0,...staffs.map(s=>timeAt(s,s.notes.length))),cuts=[...new Set([0,...events.filter(e=>e.type==='bar'&&e.t>0&&e.t<end).map(e=>e.t),end])].sort((a,b)=>a-b);if(cuts.length===1)cuts.push(0);let xml='<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0"><part-list>'+groups.map((id,i)=>`<score-part id="P${i+1}"><part-name>Instrument ${id}</part-name></score-part>`).join('')+'</part-list>';groups.forEach((id,i)=>{let ss=staffs.filter(s=>s.instrument===id);xml+=`<part id="P${i+1}">`;for(let m=0;m<cuts.length-1;m++){let a=cuts[m],b=cuts[m+1],key=events.filter(e=>e.type==='key'&&e.t<=a+EPS).sort((x,y)=>y.t-x.t)[0];xml+=`<measure number="${m+1}"><attributes><divisions>${div}</divisions>${xmlKey(key?.sig??ss[0].sig,key?.scale??ss[0].sigMode??'ionian')}<staves>${ss.length}</staves>${ss.map((s,j)=>`<clef number="${j+1}"><sign>${s.clef}</sign><line>${s.line}</line></clef>`).join('')}</attributes>`;ss.forEach((s,j)=>{if(j&&b>a)xml+=`<backup><duration>${ticks(b)-ticks(a)}</duration></backup>`;let cursor=a;for(let q of timeline(s)){let start=Math.max(q.t,a),stop=Math.min(q.end,b);if(stop<=start+EPS)continue;if(start>cursor+EPS)xml+=`<forward><duration>${ticks(start)-ticks(cursor)}</duration><voice>${j+1}</voice><staff>${j+1}</staff></forward>`;let n=q.n,ts=n.type!=='rest'&&q.t<a-EPS,te=n.type!=='rest'&&q.end>b+EPS;xml+=`<note>${n.type==='rest'?'<rest/>':`<pitch><step>${letters[n.d%7]}</step><alter>${n.a}</alter><octave>${Math.floor(n.d/7)}</octave></pitch>`}<duration>${ticks(stop)-ticks(start)}</duration>${ts?'<tie type="stop"/>':''}${te?'<tie type="start"/>':''}<voice>${j+1}</voice>${!ts&&!te?`<type>${type[n.den]}</type>${'<dot/>'.repeat(n.dots)}${n.tuplet?`<time-modification><actual-notes>${n.tuplet}</actual-notes><normal-notes>${2**Math.floor(Math.log2(n.tuplet-1))}</normal-notes></time-modification>`:''}`:''}<staff>${j+1}</staff>${ts||te?`<notations>${ts?'<tied type="stop"/>':''}${te?'<tied type="start"/>':''}</notations>`:''}</note>`;cursor=stop}if(cursor<b-EPS)xml+=`<forward><duration>${ticks(b)-ticks(cursor)}</duration><voice>${j+1}</voice><staff>${j+1}</staff></forward>`});xml+='</measure>'}xml+='</part>'});download7('score.musicxml',xml+'</score-partwise>','application/xml')}
-button('tools','Export','Export score',()=>menu('Export format',['MIDI','MusicXML'],n=>n==='MIDI'?exportMidi():exportXML(),false));
-refreshSigs();rhythms(false);
-function center(b){let p=b.parentElement;p.scrollTo({left:b.offsetLeft-p.offsetLeft-(p.clientWidth-b.offsetWidth)/2,behavior:'smooth'})}
-function show(){$('kb').hidden=false;$('score').focus({preventScroll:true})}function hide(){$('kb').hidden=true;$('synth').hidden=true;document.querySelector('.modeMenu')?.remove();$('score').blur()}$('show').onclick=show;document.addEventListener('pointerdown',e=>{if(!e.target.closest('#kb,#score,#show,#synth,.modeMenu,.menu7,#zoomMenu'))hide()});$('kb').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
-function update(follow=false){let s=S();$('status').textContent='Staff '+(active+1)+' / '+staffs.length+' · Instrument '+s.instrument+' · '+keyNames[inputSig+7]+' '+modes[inputMode][0]+' · '+(mode==='insert'?'Insert':'Select')+(s.clef==='C'?' · C clef line '+s.line:'');for(let b of document.querySelectorAll('.sig'))b.classList.toggle('active',+b.dataset.n===inputSig);for(let c of ['G','F','C'])$(c).classList.toggle('active',s.clef===c);$('mode').textContent=mode==='insert'?'│':'▣';$('mode').classList.toggle('active',mode==='select');$('mute').textContent=sound?'♫':'♪̸';$('keyMode').classList.toggle('active',keyMode);draw(follow)}
-$('score').addEventListener('click',show);document.addEventListener('keydown',e=>{if(e.target.matches('input,select,[role=slider]'))return;if(e.key==='Escape'){hide();return}if($('kb').hidden)return;let a={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(a){e.preventDefault();arrow(...a)}else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();del()}else if(e.code==='Space'){e.preventDefault();bar()}else if(e.key==='Insert'){e.preventDefault();toggle()}});for(let r of document.querySelectorAll('.row:not(#pitches)'))r.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){r.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});window.addEventListener('resize',()=>{gridWidth();if(!$('synth').hidden)placePopup($('synth'),synthOpen);draw(false)});update();requestAnimationFrame(()=>{center(document.querySelector('.sig[data-n="0"]'));gridWidth();let p=$('pitches'),b=p.querySelector('[data-d="28"]');if(b)p.scrollLeft=Math.max(0,b.offsetLeft-p.clientWidth/2);goLevel(duration,dots)});
-</script></body></html>
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  await audio.resume();
+  playing = true;
+  $("play").textContent = "■";
+  playStart = audio.currentTime + 0.06;
+  let beat = 60 / synth.tempo,
+    end = 0;
+  for (let s of staffs)
+    for (let q of timeline(s)) {
+      if (q.n.type !== "rest")
+        voices.push(
+          voice(
+            q.n,
+            playStart + q.t * beat,
+            q.n.dur * beat,
+            synth.volume / Math.sqrt(staffs.length),
+          ),
+        );
+      end = Math.max(end, q.end);
+    }
+  function frame() {
+    if (!playing) return;
+    let t = Math.max(0, (audio.currentTime - playStart) / beat);
+    paintPlayhead(Math.min(t, end));
+    raf = requestAnimationFrame(frame);
+  }
+  frame();
+  timer = setTimeout(stopAll, (end * beat + synth.release + 0.1) * 1000);
+}
+function paintPlayhead(t) {
+  if (!layoutCache) return;
+  let { v, X, layouts } = layoutCache,
+    x = X(t),
+    g = document.getElementById("playhead");
+  if (!g) {
+    g = svg("g", { id: "playhead", "pointer-events": "none" });
+    let a = layouts[0].top - 18,
+      b = layouts[layouts.length - 1].top + 58;
+    g.append(
+      svg("rect", {
+        x: -7,
+        y: a,
+        width: 14,
+        height: b - a,
+        rx: 7,
+        fill: "#47aaff",
+        opacity: 0.24,
+        class: "playglow",
+      }),
+      svg("line", {
+        x1: 0,
+        x2: 0,
+        y1: a,
+        y2: b,
+        stroke: "#1689ed",
+        "stroke-width": 2.5,
+        opacity: 0.9,
+      }),
+    );
+    v.append(g);
+  }
+  g.setAttribute("transform", `translate(${x} 0)`);
+  let h = $("score");
+  if (x * zoom > h.scrollLeft + h.clientWidth - 40 || x * zoom < h.scrollLeft)
+    h.scrollLeft = Math.max(0, x * zoom - h.clientWidth * 0.25);
+}
+function pieces(n, t) {
+  let cuts = events
+    .filter((e) => e.type === "bar" && e.t > t + EPS && e.t < t + n.dur - EPS)
+    .map((e) => e.t)
+    .sort((a, b) => a - b);
+  if (!cuts.length) return [{ t, den: n.den, dots: n.dots }];
+  let out = [],
+    start = t;
+  for (let end of [...cuts, t + n.dur]) {
+    let left = end - start;
+    while (left > EPS) {
+      let options = dens
+        .flatMap((den) =>
+          [0, 1, 2, 3].map((dots) => ({ den, dots, len: dur(den, dots) })),
+        )
+        .sort((a, b) => b.len - a.len);
+      let v = options.find((v) => v.len <= left + EPS);
+      if (!v) {
+        out.push({ t: start, den: 128, dots: 0 });
+        break;
+      }
+      out.push({ t: start, den: v.den, dots: v.dots });
+      start += v.len;
+      left = end - start;
+    }
+    start = end;
+  }
+  return out;
+}
+function staffExtents(s) {
+  let min = -9,
+    max = 49,
+    beams = makeBeams(s);
+  for (let q of timeline(s)) {
+    let n = q.n;
+    if (n.type === "rest") {
+      min = Math.min(min, 0);
+      max = Math.max(max, 44);
+      continue;
+    }
+    let shift = octShift(s, n),
+      ny = 40 - (n.d - shift - base(s)) * 5,
+      bg = beams.get(q.j),
+      up = bg ? bg.up : ny >= 20,
+      sy = bg ? bg.sy : ny + (up ? -31 : 31);
+    min = Math.min(min, ny - 10, n.den > 1 ? sy - 7 : ny - 10);
+    max = Math.max(max, ny + 10, n.den > 1 ? sy + 7 : ny + 10);
+    if (shift > 0 || n.tuplet) min = Math.min(min, ny - 49, -22);
+    if (shift < 0) max = Math.max(max, ny + 49, 65);
+  }
+  return { above: Math.max(0, -min), below: Math.max(0, max - 40), beams };
+}
+function draw(follow) {
+  let host = $("score"),
+    old = host.scrollLeft,
+    oldY = host.scrollTop,
+    layouts = [],
+    y = 10;
+  for (let [i, s] of staffs.entries()) {
+    let { above, below, beams } = staffExtents(s),
+      comfort = Math.min(1, staffGap),
+      gap = Math.max(10, (125 * staffGap - 40) / 2),
+      padTop = Math.max(gap, (above + 5) * (i === 0 ? 1 : comfort)),
+      padBottom = Math.max(
+        gap,
+        (below + 5) * (i === staffs.length - 1 ? 1 : comfort),
+      ),
+      h = padTop + 40 + padBottom;
+    layouts.push({ top: y + padTop, y, h, beams });
+    y += h;
+  }
+  let ev = events
+    .slice()
+    .sort((a, b) => a.t - b.t || (a.type === "bar" ? -1 : 1));
+  let widths = ev.map((e) =>
+    e.type === "key"
+      ? Math.max(
+          40,
+          (signatureInfo(e.sig, e.scale || "ionian").symbols.length + 7) * 10 +
+            12,
+        )
+      : 20,
+  );
+  let all = staffs.flatMap((s) => timeline(s));
+  let end = Math.max(0, ...all.map((q) => q.end), ...ev.map((e) => e.t));
+  let times = [
+    ...new Set([
+      0,
+      end,
+      ...all.flatMap((q) => pieces(q.n, q.t).map((p) => p.t)),
+      ...ev.map((e) => e.t),
+    ]),
+  ].sort((a, b) => a - b);
+  let positions = new Map(),
+    xx = 140;
+  for (let j = 0; j < times.length; j++) {
+    if (j) xx += Math.max(30, (times[j] - times[j - 1]) * 72);
+    positions.set(times[j], xx);
+    for (let k = 0; k < ev.length; k++)
+      if (Math.abs(ev[k].t - times[j]) < EPS) xx += widths[k];
+  }
+  function X(t) {
+    let i = times.findIndex((v) => v >= t - EPS);
+    if (i < 0) return xx + (t - end) * 72;
+    let b = times[i],
+      a = times[Math.max(0, i - 1)],
+      p = positions.get(a),
+      q = positions.get(b);
+    let extra = ev.reduce(
+      (sum, e, k) => sum + (Math.abs(e.t - b) < EPS ? widths[k] : 0),
+      0,
+    );
+    if (Math.abs(t - b) < EPS) return q + extra;
+    let start =
+      p +
+      ev.reduce(
+        (sum, e, k) => sum + (Math.abs(e.t - a) < EPS ? widths[k] : 0),
+        0,
+      );
+    return start + ((q - start) * (t - a)) / (b - a);
+  }
+  let w = Math.max(host.clientWidth / zoom - 8, xx + 90),
+    v = svg("svg", {
+      width: w * zoom,
+      height: (y + 8) * zoom,
+      viewBox: `0 0 ${w} ${y + 8}`,
+    });
+  host.textContent = "";
+  host.append(v);
+  layoutCache = { v, X, layouts, events: [], notes: [] };
+  let target;
+  function line(g, x1, y1, x2, y2, attrs = {}) {
+    g.append(svg("line", { x1, y1, x2, y2, stroke: "#222", ...attrs }));
+  }
+  function box(g, x, y, w, h) {
+    let r = svg("rect", {
+      x,
+      y,
+      width: w,
+      height: h,
+      rx: 3,
+      fill: "#2e8af0",
+      "fill-opacity": 0.09,
+      stroke: "#2374cc",
+      "stroke-width": 1.8,
+    });
+    g.append(r);
+    return r;
+  }
+  function sign(
+    g,
+    s,
+    top,
+    x,
+    n,
+    previous,
+    scale = "ionian",
+    prevScale = "ionian",
+  ) {
+    let info = signatureInfo(n, scale),
+      syms = info.symbols.slice();
+    if (previous !== undefined) {
+      let old = signatureInfo(previous, prevScale).map;
+      let cancel = [];
+      for (let l = 0; l < 7; l++)
+        if (
+          old[l] !== 0 &&
+          info.map[l] === 0 &&
+          !syms.some((q) => q.l === l && q.a === 0)
+        )
+          cancel.push({ l, a: 0 });
+      syms = [...cancel, ...syms];
+    }
+    let step = 10;
+    syms.forEach(({ l, a }, j) => {
+      let d = base(s) + 8;
+      while (d % 7 !== l) d--;
+      g.append(
+        svg(
+          "text",
+          {
+            x: x + j * step,
+            y: top + 40 - (d - base(s)) * 5 + 5,
+            "font-size": 19,
+            "font-family": "Noto Music, Bravura, serif",
+            fill: "#111",
+          },
+          accidentalGlyph(a),
+        ),
+      );
+    });
+  }
+  // Draw every background before any foreground, so compressed staves cannot erase beams.
+  for (let i = 0; i < staffs.length; i++) {
+    let L = layouts[i];
+    v.append(
+      svg("rect", {
+        x: 0,
+        y: L.y,
+        width: w,
+        height: L.h,
+        fill: i === active ? "#edf5ff" : "white",
+      }),
+    );
+  }
+  for (let i = 0; i < staffs.length; i++) {
+    let s = staffs[i],
+      L = layouts[i],
+      top = L.top,
+      bottom = top + 40,
+      g = svg("g");
+    v.append(g);
+    for (let j = 0; j < 5; j++) line(g, 24, top + j * 10, w - 10, top + j * 10);
+    let cy = bottom - (s.line - 1) * 10;
+    if (s.clef === "C") {
+      g.append(
+        svg("path", {
+          d: `M34 ${cy - 19} V${cy + 19} M39 ${cy - 19} V${cy + 19} M44 ${cy - 18} Q65 ${cy - 18} 48 ${cy - 3} L44 ${cy} L48 ${cy + 3} Q65 ${cy + 18} 44 ${cy + 18}`,
+          fill: "none",
+          stroke: "#111",
+          "stroke-width": 3,
+        }),
+      );
+    } else if (s.clef === "F") {
+      g.append(
+        svg("path", {
+          d: `M36 ${cy} C29 ${cy - 17} 61 ${cy - 18} 57 ${cy} Q55 ${cy + 14} 34 ${cy + 22}`,
+          fill: "none",
+          stroke: "#111",
+          "stroke-width": 3,
+        }),
+      );
+      for (let k of [-5, 5])
+        g.append(svg("circle", { cx: 64, cy: cy + k, r: 2.2, fill: "#111" }));
+      g.append(svg("circle", { cx: 38, cy, r: 3.8, fill: "#111" }));
+    } else {
+      g.append(
+        svg("path", {
+          d: `M48 ${cy + 31} C64 ${cy + 34} 59 ${cy + 17} 52 ${cy - 10} C45 ${cy - 37} 62 ${cy - 43} 58 ${cy - 23} C56 ${cy - 8} 30 ${cy - 2} 34 ${cy + 10} C39 ${cy + 26} 65 ${cy + 15} 60 ${cy + 1} C55 ${cy - 12} 40 ${cy - 5} 43 ${cy + 5}`,
+          fill: "none",
+          stroke: "#111",
+          "stroke-width": 2.6,
+          "stroke-linecap": "round",
+        }),
+      );
+    }
+    sign(g, s, top, 72, s.sig, undefined, s.sigMode || "ionian");
+    let current = s.sig,
+      currentMode = s.sigMode || "ionian",
+      measure = new Map(),
+      ei = 0;
+    function eventThrough(t) {
+      while (ei < ev.length && ev[ei].t <= t + EPS) {
+        let e = ev[ei],
+          k = ei++,
+          ex =
+            positions.get(e.t) +
+            ev
+              .slice(0, k)
+              .reduce(
+                (sum, f, j) =>
+                  sum + (Math.abs(f.t - e.t) < EPS ? widths[j] : 0),
+                0,
+              );
+        if (e.type === "key") {
+          sign(
+            g,
+            s,
+            top,
+            ex + 3,
+            e.sig,
+            current,
+            e.scale || "ionian",
+            currentMode,
+          );
+          current = e.sig;
+          currentMode = e.scale || "ionian";
+          layoutCache.events.push({ e, i, x: ex, w: widths[k] });
+          if (e === eventSel)
+            target = box(g, ex - 2, top - 12, widths[k] + 4, 64);
+        }
+        measure.clear();
+      }
+    }
+    let selected = new Set(selectedNotes()),
+      beamMap = L.beams;
+    for (let q of timeline(s)) {
+      let n = q.n,
+        ps = pieces(n, q.t),
+        shift = octShift(s, n),
+        ny =
+          n.type === "rest" ? top + 20 : bottom - (n.d - shift - base(s)) * 5;
+      layoutCache.notes.push({ i, j: q.j, t: q.t, x: X(q.t), y: ny });
+      for (let k = 0; k < ps.length; k++) {
+        let p = ps[k],
+          x = X(p.t);
+        eventThrough(p.t);
+        if (n.type === "rest") {
+          restArt(g, x, ny, p.den, p.dots, "#111");
+          if (n.tuplet && k === 0 && q.j % n.tuplet === 0)
+            g.append(
+              svg(
+                "text",
+                { x, y: top - 8, "font-size": 12, "text-anchor": "middle" },
+                n.tuplet,
+              ),
+            );
+          if (selected.has(n)) target = box(g, x - 15, ny - 22, 34, 44);
+          continue;
+        }
+        let expected = measure.has(n.d)
+          ? measure.get(n.d)
+          : acc(n.d, current, currentMode);
+        if (k === 0 && n.a !== expected) {
+          let glyph =
+            n.a === 0
+              ? "♮"
+              : n.a === 2
+                ? "𝄪"
+                : n.a === -2
+                  ? "𝄫"
+                  : (n.a > 0 ? "♯" : "♭").repeat(Math.abs(n.a));
+          g.append(
+            svg(
+              "text",
+              {
+                x: x - 12,
+                y: ny + 5,
+                "text-anchor": "end",
+                "font-size": 19,
+                "font-family": "Noto Music, Bravura, serif",
+                fill: "#111",
+              },
+              glyph,
+            ),
+          );
+          measure.set(n.d, n.a);
+        }
+        for (let ly = top - 10; ly >= ny; ly -= 10)
+          line(g, x - 10, ly, x + 10, ly);
+        for (let ly = bottom + 10; ly <= ny; ly += 10)
+          line(g, x - 10, ly, x + 10, ly);
+        if (shift) {
+          g.append(
+            svg(
+              "text",
+              {
+                x: x,
+                y:
+                  shift > 0
+                    ? Math.min(top - 13, ny - 38)
+                    : Math.max(bottom + 17, ny + 38),
+                "font-size": 11,
+                "font-style": "italic",
+                "text-anchor": "middle",
+                fill: "#333",
+              },
+              Math.abs(shift) === 7
+                ? shift > 0
+                  ? "8va"
+                  : "8vb"
+                : shift > 0
+                  ? "15ma"
+                  : "15mb",
+            ),
+          );
+        }
+        let bg = ps.length === 1 ? beamMap.get(q.j) : null,
+          up = bg ? bg.up : ny >= top + 20,
+          dir = up ? -1 : 1,
+          sx = x + (up ? 6 : -6),
+          sy = bg ? top + bg.sy : ny + dir * 31;
+        g.append(
+          svg("ellipse", {
+            cx: x,
+            cy: ny,
+            rx: 7,
+            ry: 4.4,
+            fill: p.den <= 2 ? "white" : "#111",
+            stroke: "#111",
+            "stroke-width": 1.5,
+            transform: `rotate(-18 ${x} ${ny})`,
+          }),
+        );
+        if (p.den > 1) line(g, sx, ny, sx, sy, { "stroke-width": 1.5 });
+        for (let f = 0; !bg && f < Math.max(0, Math.log2(p.den) - 2); f++) {
+          let fy = sy - dir * f * 5;
+          g.append(
+            svg("path", {
+              d: `M${sx} ${fy} q${up ? 12 : -12} ${-dir * 6} ${up ? 5 : -5} ${-dir * 13}`,
+              fill: "none",
+              stroke: "#111",
+              "stroke-width": 2,
+            }),
+          );
+        }
+        for (let j = 0; j < p.dots; j++)
+          g.append(
+            svg("circle", {
+              cx: x + 12 + j * 4,
+              cy: Math.abs((ny - bottom) % 10) < EPS ? ny - 5 : ny,
+              r: 1.6,
+              fill: "#111",
+            }),
+          );
+        if (k < ps.length - 1) {
+          let nx = X(ps[k + 1].t),
+            ty = ny + (up ? 8 : -8);
+          g.append(
+            svg("path", {
+              d: `M${x + 5} ${ty} Q${(x + nx) / 2} ${ty + (up ? 14 : -14)} ${nx - 5} ${ty}`,
+              fill: "none",
+              stroke: "#111",
+              "stroke-width": 1.5,
+            }),
+          );
+        }
+        if (n.tuplet && k === 0 && q.j % n.tuplet === 0)
+          g.append(
+            svg(
+              "text",
+              {
+                x,
+                y: Math.min(top - 8, ny - 37),
+                "font-size": 12,
+                "text-anchor": "middle",
+                fill: "#222",
+              },
+              n.tuplet,
+            ),
+          );
+        if (selected.has(n))
+          target = box(
+            g,
+            x - 12,
+            Math.min(ny - 10, p.den > 1 ? sy - 4 : ny - 10),
+            Math.max(28, 20 + p.dots * 4),
+            p.den > 1 ? 45 : 20,
+          );
+      }
+    }
+    for (let bg of new Set(beamMap.values())) {
+      let xs = bg.q.map((q) => X(q.t) + (bg.up ? 6 : -6));
+      for (
+        let level = 1;
+        level <= Math.max(...bg.q.map((q) => Math.log2(q.n.den) - 2));
+        level++
+      ) {
+        let yy = top + bg.sy + (bg.up ? 1 : -1) * (level - 1) * 5;
+        for (let j = 0; j < xs.length; j++) {
+          if (Math.log2(bg.q[j].n.den) - 2 < level) continue;
+          let linked =
+            j + 1 < xs.length && Math.log2(bg.q[j + 1].n.den) - 2 >= level;
+          if (linked)
+            line(g, xs[j], yy, xs[j + 1], yy, { "stroke-width": 3.5 });
+          else if (j === 0 || Math.log2(bg.q[j - 1].n.den) - 2 < level)
+            line(g, xs[j], yy, xs[j] + (j === xs.length - 1 ? -10 : 10), yy, {
+              "stroke-width": 3.5,
+            });
+        }
+      }
+    }
+    eventThrough(Infinity);
+    if (i === active && mode === "insert") {
+      let x = X(timeAt(s, pos)) - 15;
+      target = svg("line", {
+        x1: x,
+        x2: x,
+        y1: top - 10,
+        y2: bottom + 10,
+        stroke: "#2374cc",
+        "stroke-width": 2.3,
+        class: "caret",
+      });
+      g.append(target);
+    }
+  }
+  let a = layouts[0].top,
+    b = layouts[layouts.length - 1].top + 40;
+  if (staffs.length > 1)
+    v.append(
+      svg("path", {
+        d:
+          S().join === "brace"
+            ? `M22 ${a} Q7 ${a} 14 ${(a + b) / 2 - 8} Q14 ${(a + b) / 2} 5 ${(a + b) / 2} Q14 ${(a + b) / 2} 14 ${(a + b) / 2 + 8} Q7 ${b} 22 ${b}`
+            : `M22 ${a} H12 V${b} H22`,
+        fill: "none",
+        stroke: "#111",
+        "stroke-width": 2.5,
+      }),
+    );
+  for (let k = 0; k < ev.length; k++) {
+    let e = ev[k];
+    if (e.type !== "bar") continue;
+    let x =
+      positions.get(e.t) +
+      ev
+        .slice(0, k)
+        .reduce(
+          (sum, f, j) => sum + (Math.abs(f.t - e.t) < EPS ? widths[j] : 0),
+          0,
+        );
+    line(v, x, a, x, b, { "stroke-width": 1.8 });
+    for (let i = 0; i < staffs.length; i++)
+      layoutCache.events.push({ e, i, x: x - 6, w: 12 });
+    if (eventSel === e) target = box(v, x - 7, a - 5, 14, b - a + 10);
+  }
+  if (range) {
+    for (let [side, q] of [
+      ["a", range.a],
+      ["b", range.b],
+    ]) {
+      let x = X(q.t) + (side === "a" ? -13 : 13),
+        yy = layouts[q.i].top + 55;
+      let h = svg("g", { "data-handle": side, class: "rangehandle" });
+      line(h, x, yy - 22, x, yy, { stroke: "#1689ed", "stroke-width": 3 });
+      h.append(
+        svg("circle", { cx: x, cy: yy, r: 17, fill: "transparent" }),
+        svg("circle", {
+          cx: x,
+          cy: yy,
+          r: 10,
+          stroke: "white",
+          "stroke-width": 2,
+          fill: "#1689ed",
+        }),
+      );
+      v.append(h);
+    }
+  }
+  host.scrollLeft = old;
+  host.scrollTop = oldY;
+  if (follow && target) {
+    let r = target.getBoundingClientRect(),
+      h = host.getBoundingClientRect();
+    if (r.right > h.right - 15) host.scrollLeft += r.right - h.right + 35;
+    if (r.left < h.left + 5) host.scrollLeft -= h.left - r.left + 35;
+    target.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}
+// Pointer-based range selection, manual panning, and pinch coexist.
+let gesture = null,
+  holdStaff = 0,
+  pointers = new Map();
+function point(e) {
+  let r = layoutCache.v.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / zoom, y: (e.clientY - r.top) / zoom };
+}
+function nearest(e) {
+  let p = point(e),
+    i = layoutCache.layouts.findIndex((l) => p.y >= l.y && p.y < l.y + l.h);
+  i = clamp(
+    i < 0 ? (p.y < 0 ? 0 : staffs.length - 1) : i,
+    0,
+    staffs.length - 1,
+  );
+  let notes = layoutCache.notes.filter((q) => q.i === i);
+  return (
+    notes.sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0] || {
+      i,
+      j: 0,
+      t: 0,
+      x: layoutCache.X(0),
+    }
+  );
+}
+score.addEventListener("contextmenu", (e) => e.preventDefault());
+score.addEventListener("pointerdown", (e) => {
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  score.setPointerCapture(e.pointerId);
+  if (pointers.size > 1) {
+    clearTimeout(holdStaff);
+    gesture = null;
+    if (pointers.size === 2) {
+      let [a, b] = [...pointers.values()];
+      let dx = Math.abs(a.x - b.x),
+        dy = Math.abs(a.y - b.y);
+      pinch = {
+        dx: Math.max(8, dx),
+        dy: Math.max(8, dy),
+        z: zoom,
+        g: staffGap,
+        vertical: dy > dx,
+        midX: (a.x + b.x) / 2,
+        midY: (a.y + b.y) / 2,
+      };
+    }
+    return;
+  }
+  let h = e.target.closest("[data-handle]")?.dataset.handle;
+  if (h) e.preventDefault();
+  gesture = {
+    id: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    left: score.scrollLeft,
+    top: score.scrollTop,
+    handle: h,
+    moved: false,
+  };
+  score.setPointerCapture(e.pointerId);
+  if (!h)
+    holdStaff = setTimeout(() => {
+      if (!gesture || gesture.moved) return;
+      let q = nearest(e);
+      active = q.i;
+      pos = q.j;
+      mode = "select";
+      eventSel = null;
+      range = { a: { i: q.i, t: q.t }, b: { i: q.i, t: q.t } };
+      gesture.handle = "b";
+      gesture.long = true;
+      show();
+      update();
+    }, 450);
+});
+score.addEventListener("pointermove", (e) => {
+  if (pointers.has(e.pointerId))
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && pointers.size === 2) {
+    let [a, b] = [...pointers.values()];
+    let dx = Math.abs(a.x - b.x),
+      dy = Math.abs(a.y - b.y);
+    if (pinch.vertical) {
+      staffGap = clamp((pinch.g * dy) / pinch.dy, 0.55, 2.5);
+      draw(false);
+    } else {
+      let r = score.getBoundingClientRect(),
+        anchor = (score.scrollLeft + pinch.midX - r.left) / zoom;
+      setZoom((pinch.z * dx) / pinch.dx);
+      score.scrollLeft = anchor * zoom - (pinch.midX - r.left);
+    }
+    return;
+  }
+  if (!gesture || gesture.id !== e.pointerId || pointers.size > 1) return;
+  let dx = e.clientX - gesture.x,
+    dy = e.clientY - gesture.y;
+  if (Math.hypot(dx, dy) > 8) {
+    gesture.moved = true;
+    clearTimeout(holdStaff);
+  }
+  if (gesture.handle && range) {
+    e.preventDefault();
+    let q = nearest(e),
+      old = range[gesture.handle];
+    if (old.i !== q.i || Math.abs(old.t - q.t) > EPS) {
+      range[gesture.handle] = { i: q.i, t: q.t };
+      update(false);
+    }
+  } else if (gesture.moved) {
+    score.scrollLeft = gesture.left - dx;
+    score.scrollTop = gesture.top - dy;
+  }
+});
+score.addEventListener("pointerup", (e) => {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinch = null;
+  clearTimeout(holdStaff);
+  if (!gesture || gesture.id !== e.pointerId) return;
+  let g = gesture;
+  gesture = null;
+  if (g.moved || g.long || g.handle) return;
+  let p = point(e),
+    q = nearest(e);
+  active = q.i;
+  range = null;
+  let hit = layoutCache.events.find(
+    (a) => a.i === active && p.x >= a.x && p.x <= a.x + a.w,
+  );
+  if (hit) {
+    eventSel = hit.e;
+    mode = "select";
+  } else {
+    eventSel = null;
+    pos =
+      mode === "select"
+        ? q.j
+        : clamp(q.j + (p.x > q.x ? 1 : 0), 0, S().notes.length);
+  }
+  show();
+  update();
+});
+score.addEventListener("pointercancel", (e) => {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinch = null;
+  clearTimeout(holdStaff);
+  gesture = null;
+});
+
+function tupletRatio(n) {
+  return n ? 2 ** Math.floor(Math.log2(n - 1)) / n : 1;
+}
+function octShift(s, n) {
+  if (n.type === "rest") return 0;
+  let delta = n.d - base(s);
+  return delta > 18
+    ? delta > 25
+      ? 14
+      : 7
+    : delta < -10
+      ? delta < -17
+        ? -14
+        : -7
+      : 0;
+}
+function makeBeams(s) {
+  let map = new Map(),
+    group = [];
+  function flush() {
+    if (group.length > 1) {
+      let ys = group.map((q) => 40 - (q.n.d - octShift(s, q.n) - base(s)) * 5),
+        up = ys.reduce((a, b) => a + b, 0) / ys.length >= 20,
+        bg = {
+          q: group,
+          up,
+          sy: up ? Math.min(...ys) - 31 : Math.max(...ys) + 31,
+        };
+      group.forEach((q) => map.set(q.j, bg));
+    }
+    group = [];
+  }
+  for (let q of timeline(s)) {
+    if (
+      group.length &&
+      events.some(
+        (e) => e.t > group[group.length - 1].t + EPS && e.t <= q.t + EPS,
+      )
+    )
+      flush();
+    if (q.n.type === "rest" || q.n.den < 8 || pieces(q.n, q.t).length > 1) {
+      flush();
+      continue;
+    }
+    group.push(q);
+    if (group.length >= beamSize) flush();
+  }
+  flush();
+  return map;
+}
+function menu(title, values, fn, custom = true) {
+  document.querySelector(".menu7")?.remove();
+  let m = document.createElement("div");
+  m.className = "menu7";
+  let h = document.createElement("b");
+  h.textContent = title;
+  m.append(h, document.createElement("br"));
+  for (let v of values) {
+    let b = document.createElement("button");
+    b.textContent = v;
+    b.onclick = () => {
+      fn(v);
+      m.remove();
+    };
+    m.append(b);
+  }
+  if (custom) {
+    let b = document.createElement("button");
+    b.textContent = "…";
+    b.onclick = () => {
+      let n = Number(prompt("Custom number"));
+      if (Number.isInteger(n) && n >= 2 && n <= 128) fn(n);
+      m.remove();
+    };
+    m.append(b);
+  }
+  let c = document.createElement("button");
+  c.textContent = "Cancel";
+  c.onclick = () => m.remove();
+  m.append(c);
+  document.body.append(m);
+}
+let tb = button("tools", "/", "Tuplets", () =>
+  menu(
+    "Tuplet size (0 = off)",
+    [0, ...Array.from({ length: 12 }, (_, i) => i + 2)],
+    (n) => {
+      tuplet = n;
+      tb.textContent = n ? "/" + n : "/";
+      for (let q of selectedNotes()) {
+        q.tuplet = n;
+        q.dur = dur(q.den, q.dots) * tupletRatio(n);
+      }
+      update();
+    },
+  ),
+);
+button("tools", "♫̅", "Beam group size", () =>
+  menu(
+    "Notes per beam group",
+    [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+    (n) => {
+      beamSize = n;
+      update();
+    },
+  ),
+);
+button("tools", "Inst", "Assign staff to instrument", () =>
+  menu(
+    "Instrument group",
+    [...new Set(staffs.map((s) => s.instrument)), instrumentNext],
+    (n) => {
+      S().instrument = n;
+      instrumentNext = Math.max(instrumentNext, n + 1);
+      update();
+    },
+    false,
+  ),
+);
+for (let [label, cls] of [
+  ["↑", "up"],
+  ["↓", "down"],
+  ["←", "left"],
+  ["→", "right"],
+  ["⌫", "delete"],
+  ["⌄", "hide"],
+]) {
+  let b = [...$("bottom").children].find((b) => b.textContent === label);
+  if (b) b.classList.add(cls);
+}
+
+function pitchMidi(n) {
+  return clamp(12 * (Math.floor(n.d / 7) + 1) + semi[n.d % 7] + n.a, 0, 127);
+}
+function vlq(n) {
+  let a = [n & 127];
+  while ((n >>= 7)) a.unshift((n & 127) | 128);
+  return a;
+}
+function bytes(n, k) {
+  return Array.from({ length: k }, (_, i) => (n >>> (8 * (k - i - 1))) & 255);
+}
+function encodeMidi(staffs, synth) {
+  let ppq = 960,
+    tracks = [],
+    groups = [...new Set(staffs.map((s) => s.instrument))];
+  function track(es) {
+    es.sort((a, b) => a.t - b.t || a.order - b.order);
+    let out = [],
+      last = 0;
+    for (let e of es) {
+      out.push(...vlq(e.t - last), ...e.b);
+      last = e.t;
+    }
+    out.push(0, 255, 47, 0);
+    return [77, 84, 114, 107, ...bytes(out.length, 4), ...out];
+  }
+  tracks.push(
+    track([
+      {
+        t: 0,
+        order: 0,
+        b: [255, 81, 3, ...bytes(Math.round(60000000 / synth.tempo), 3)],
+      },
+    ]),
+  );
+  groups.forEach((id, i) => {
+    let ch = i % 15;
+    if (ch >= 9) ch++;
+    let es = [{ t: 0, order: 0, b: [192 | ch, 0] }];
+    for (let s of staffs.filter((s) => s.instrument === id))
+      for (let q of timeline(s)) {
+        if (q.n.type === "rest") continue;
+        let p = pitchMidi(q.n);
+        es.push(
+          { t: Math.round(q.t * ppq), order: 1, b: [144 | ch, p, 96] },
+          { t: Math.round(q.end * ppq), order: 0, b: [128 | ch, p, 0] },
+        );
+      }
+    tracks.push(track(es));
+  });
+  return new Uint8Array([
+    77,
+    84,
+    104,
+    100,
+    0,
+    0,
+    0,
+    6,
+    0,
+    1,
+    ...bytes(tracks.length, 2),
+    ...bytes(ppq, 2),
+    ...tracks.flat(),
+  ]);
+}
+function xmlKey(n, m = "ionian") {
+  if (m === "ionian") return `<key><fifths>${n}</fifths></key>`;
+  let syms = signatureInfo(n, m).symbols;
+  return syms.length
+    ? "<key>" +
+        syms
+          .map(
+            (q) =>
+              `<key-step>${letters[q.l]}</key-step><key-alter>${q.a}</key-alter>`,
+          )
+          .join("") +
+        "</key>"
+    : "<key><fifths>0</fifths></key>";
+}
+function encodeXML(staffs, events) {
+  let div = 10080,
+    groups = [...new Set(staffs.map((s) => s.instrument))],
+    type = {
+      1: "whole",
+      2: "half",
+      4: "quarter",
+      8: "eighth",
+      16: "16th",
+      32: "32nd",
+      64: "64th",
+      128: "128th",
+    },
+    ticks = (t) => Math.round(t * div),
+    end = Math.max(0, ...staffs.map((s) => timeAt(s, s.notes.length))),
+    cuts = [
+      ...new Set([
+        0,
+        ...events
+          .filter((e) => e.type === "bar" && e.t > 0 && e.t < end)
+          .map((e) => e.t),
+        end,
+      ]),
+    ].sort((a, b) => a - b);
+  if (cuts.length === 1) cuts.push(0);
+  let xml =
+    '<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0"><part-list>' +
+    groups
+      .map(
+        (id, i) =>
+          `<score-part id="P${i + 1}"><part-name>Instrument ${id}</part-name></score-part>`,
+      )
+      .join("") +
+    "</part-list>";
+  groups.forEach((id, i) => {
+    let ss = staffs.filter((s) => s.instrument === id);
+    xml += `<part id="P${i + 1}">`;
+    for (let m = 0; m < cuts.length - 1; m++) {
+      let a = cuts[m],
+        b = cuts[m + 1],
+        key = events
+          .filter((e) => e.type === "key" && e.t <= a + EPS)
+          .sort((x, y) => y.t - x.t)[0];
+      xml += `<measure number="${m + 1}"><attributes><divisions>${div}</divisions>${xmlKey(key?.sig ?? ss[0].sig, key?.scale ?? ss[0].sigMode ?? "ionian")}<staves>${ss.length}</staves>${ss.map((s, j) => `<clef number="${j + 1}"><sign>${s.clef}</sign><line>${s.line}</line></clef>`).join("")}</attributes>`;
+      ss.forEach((s, j) => {
+        if (j && b > a)
+          xml += `<backup><duration>${ticks(b) - ticks(a)}</duration></backup>`;
+        let cursor = a;
+        for (let q of timeline(s)) {
+          let start = Math.max(q.t, a),
+            stop = Math.min(q.end, b);
+          if (stop <= start + EPS) continue;
+          if (start > cursor + EPS)
+            xml += `<forward><duration>${ticks(start) - ticks(cursor)}</duration><voice>${j + 1}</voice><staff>${j + 1}</staff></forward>`;
+          let n = q.n,
+            ts = n.type !== "rest" && q.t < a - EPS,
+            te = n.type !== "rest" && q.end > b + EPS;
+          xml += `<note>${n.type === "rest" ? "<rest/>" : `<pitch><step>${letters[n.d % 7]}</step><alter>${n.a}</alter><octave>${Math.floor(n.d / 7)}</octave></pitch>`}<duration>${ticks(stop) - ticks(start)}</duration>${ts ? '<tie type="stop"/>' : ""}${te ? '<tie type="start"/>' : ""}<voice>${j + 1}</voice>${!ts && !te ? `<type>${type[n.den]}</type>${"<dot/>".repeat(n.dots)}${n.tuplet ? `<time-modification><actual-notes>${n.tuplet}</actual-notes><normal-notes>${2 ** Math.floor(Math.log2(n.tuplet - 1))}</normal-notes></time-modification>` : ""}` : ""}<staff>${j + 1}</staff>${ts || te ? `<notations>${ts ? '<tied type="stop"/>' : ""}${te ? '<tied type="start"/>' : ""}</notations>` : ""}</note>`;
+          cursor = stop;
+        }
+        if (cursor < b - EPS)
+          xml += `<forward><duration>${ticks(b) - ticks(cursor)}</duration><voice>${j + 1}</voice><staff>${j + 1}</staff></forward>`;
+      });
+      xml += "</measure>";
+    }
+    xml += "</part>";
+  });
+  return xml + "</score-partwise>";
+}
+button("tools", "Export", "Export score", () => scoreFiles.exportCurrent());
+refreshSigs();
+rhythms(false);
+function center(b) {
+  let p = b.parentElement;
+  p.scrollTo({
+    left: b.offsetLeft - p.offsetLeft - (p.clientWidth - b.offsetWidth) / 2,
+    behavior: "smooth",
+  });
+}
+function show() {
+  $("kb").hidden = false;
+  $("score").focus({ preventScroll: true });
+}
+function hide() {
+  $("kb").hidden = true;
+  $("synth").hidden = true;
+  document.querySelector(".modeMenu")?.remove();
+  $("score").blur();
+}
+$("show").onclick = show;
+document.addEventListener("pointerdown", (e) => {
+  if (
+    !e.target.closest(
+      "#kb,#score,header,dialog,#synth,.modeMenu,.menu7,#zoomMenu",
+    )
+  )
+    hide();
+});
+$("kb").addEventListener("mousedown", (e) => {
+  if (e.target.closest("button")) e.preventDefault();
+});
+function update(follow = false) {
+  let s = S();
+  $("status").textContent =
+    "Staff " +
+    (active + 1) +
+    " / " +
+    staffs.length +
+    " · Instrument " +
+    s.instrument +
+    " · " +
+    keyNames[inputSig + 7] +
+    " " +
+    modes[inputMode][0] +
+    " · " +
+    (mode === "insert" ? "Insert" : "Select") +
+    (s.clef === "C" ? " · C clef line " + s.line : "");
+  for (let b of document.querySelectorAll(".sig"))
+    b.classList.toggle("active", +b.dataset.n === inputSig);
+  for (let c of ["G", "F", "C"]) $(c).classList.toggle("active", s.clef === c);
+  $("mode").textContent = mode === "insert" ? "│" : "▣";
+  $("mode").classList.toggle("active", mode === "select");
+  $("mute").textContent = sound ? "♫" : "♪̸";
+  $("keyMode").classList.toggle("active", keyMode);
+  draw(follow);
+  window.scoreFiles?.changed();
+}
+$("score").addEventListener("click", show);
+document.addEventListener("keydown", (e) => {
+  if (
+    document.querySelector("dialog[open]") ||
+    e.defaultPrevented ||
+    e.target.matches("input,select,[role=slider]")
+  )
+    return;
+  if (e.key === "Escape") {
+    hide();
+    return;
+  }
+  if ($("kb").hidden) return;
+  let a = {
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+    ArrowUp: [0, 1],
+    ArrowDown: [0, -1],
+  }[e.key];
+  if (a) {
+    e.preventDefault();
+    arrow(...a);
+  } else if (e.key === "Backspace" || e.key === "Delete") {
+    e.preventDefault();
+    del();
+  } else if (e.code === "Space") {
+    e.preventDefault();
+    bar();
+  } else if (e.key === "Insert") {
+    e.preventDefault();
+    toggle();
+  }
+});
+for (let r of document.querySelectorAll(".row:not(#pitches)"))
+  r.addEventListener(
+    "wheel",
+    (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        r.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }
+    },
+    { passive: false },
+  );
+window.addEventListener("resize", () => {
+  gridWidth();
+  if (!$("synth").hidden) placePopup($("synth"), synthOpen);
+  draw(false);
+});
+update();
+requestAnimationFrame(() => {
+  center(document.querySelector('.sig[data-n="0"]'));
+  gridWidth();
+  let p = $("pitches"),
+    b = p.querySelector('[data-d="28"]');
+  if (b) p.scrollLeft = Math.max(0, b.offsetLeft - p.clientWidth / 2);
+  goLevel(duration, dots);
+});
+</script>
+    <script>window.scoreFiles = (() => {
+  const mobile = isPhonePlatform();
+  if (!mobile && (window.__TAURI__ || window.showSaveFilePicker))
+    $("scores").hidden = true;
+  document.body.classList.toggle("mobileApp", mobile);
+  const library = $("library"),
+    sheet = $("sheet"),
+    body = $("sheetBody");
+  const selected = new Set();
+  let selecting = false,
+    records = [],
+    current = {},
+    noticeTimer,
+    busy = false;
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const snapshot = () =>
+    clone({
+      version: 1,
+      staffs,
+      events,
+      synth,
+      beamSize,
+      staffGap,
+      inputSig,
+      inputMode,
+      dotCycle,
+    });
+  const blank = snapshot();
+  let baseline = JSON.stringify(blank);
+  const dirty = () => JSON.stringify(snapshot()) !== baseline;
+  function pref(key, fallback) {
+    try {
+      return localStorage.getItem(key) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  }
+  function remember(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
+  }
+  let full = pref("musicPaths", "0") === "1";
+  function display(item) {
+    if (full && item.path) {
+      try {
+        return item.path.startsWith("content:")
+          ? decodeURIComponent(item.path)
+          : item.path;
+      } catch {
+        return item.path;
+      }
+    }
+    return item.name || "Untitled";
+  }
+  function changed() {
+    const title = display(current) + (dirty() ? " •" : "");
+    $("documentTitle").textContent = "MusicNotes2027 · " + title;
+    $("documentTitle").title = title;
+    document.title = title + " — MusicNotes2027";
+  }
+  function notify(text) {
+    const n = $("notice");
+    (sheet.open ? sheet : library.open ? library : document.body).append(n);
+    n.textContent = text;
+    n.hidden = false;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => (n.hidden = true), 3500);
+  }
+  const run = async (fn) => {
+    try {
+      await fn();
+    } catch (err) {
+      if (err.name === "AbortError" || /cancelled|canceled/i.test(String(err)))
+        return;
+      console.error(err);
+      notify(err.message || "Could not complete the file operation.");
+    }
+  };
+  function elem(tag, text, cls) {
+    const el = document.createElement(tag);
+    if (text != null) el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  }
+  function action(text, fn, cls) {
+    const b = elem("button", text, cls);
+    b.type = "button";
+    b.onclick = () => run(fn);
+    return b;
+  }
+  for (const panel of [sheet, library])
+    if (!panel.close) panel.close = () => panel.removeAttribute("open");
+  function modal(d) {
+    if (d.open) return;
+    if (d.showModal) d.showModal();
+    else {
+      d.setAttribute("open", "");
+      d.close = () => d.removeAttribute("open");
+    }
+  }
+  function openSheet(title, ...items) {
+    $("sheetTitle").textContent = title;
+    body.textContent = "";
+    body.append(...items);
+    modal(sheet);
+  }
+  function closeAll() {
+    sheet.close();
+    library.close();
+  }
+  function newId() {
+    return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+  }
+  function dbOperation(operation) {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open("MusicNotes2027", 1);
+      request.onupgradeneeded = () =>
+        request.result.createObjectStore("scores", { keyPath: "id" });
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result,
+          tx = db.transaction("scores", "readwrite");
+        const result = operation(tx.objectStore("scores"));
+        tx.oncomplete = () => {
+          db.close();
+          resolve(result?.result);
+        };
+        tx.onabort = () => {
+          db.close();
+          reject(tx.error || Error("Unable to save on this device."));
+        };
+      };
+    });
+  }
+  function validate(doc) {
+    const int = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
+    const key = (s) => int(s.sig, -7, 7);
+    const scale = (m) => Object.prototype.hasOwnProperty.call(modes, m);
+    const ok =
+      doc?.version === 1 &&
+      Array.isArray(doc.staffs) &&
+      int(doc.staffs.length, 1, 128) &&
+      doc.staffs.every(
+        (s) =>
+          s &&
+          int(s.id, 1, 1e7) &&
+          int(s.instrument, 1, 1e7) &&
+          ["C", "G", "F"].includes(s.clef) &&
+          int(s.line, 1, 5) &&
+          key(s) &&
+          (!s.sigMode || scale(s.sigMode)) &&
+          Array.isArray(s.notes) &&
+          s.notes.length <= 50000 &&
+          s.notes.every(
+            (n) =>
+              n &&
+              (n.type === "rest" ||
+                (n.type === "note" &&
+                  int(n.d, 5, 56) &&
+                  int(n.a, -128, 128))) &&
+              dens.includes(n.den) &&
+              int(n.dots, 0, 2) &&
+              int(n.tuplet, 0, 128) &&
+              n.tuplet !== 1 &&
+              Number.isFinite(n.dur) &&
+              n.dur > 0 &&
+              n.dur <= 8,
+          ),
+      ) &&
+      Array.isArray(doc.events) &&
+      doc.events.every(
+        (e) =>
+          e &&
+          Number.isFinite(e.t) &&
+          e.t >= 0 &&
+          (e.type === "bar" || (e.type === "key" && key(e) && scale(e.scale))),
+      ) &&
+      int(doc.inputSig, -7, 7) &&
+      scale(doc.inputMode) &&
+      int(doc.dotCycle, 0, 2) &&
+      int(doc.beamSize, 2, 128) &&
+      Number.isFinite(doc.staffGap) &&
+      doc.staffGap >= 0.5 &&
+      doc.staffGap <= 3 &&
+      doc.synth &&
+      ["triangle", "square", "sawtooth", "sine"].includes(doc.synth.wave) &&
+      ["attack", "decay", "sustain", "release", "volume", "tempo"].every(
+        (k) =>
+          Number.isFinite(doc.synth[k]) &&
+          doc.synth[k] >= 0 &&
+          doc.synth[k] <= (k === "tempo" ? 240 : 2),
+      ) &&
+      doc.synth.tempo >= 40;
+    if (!ok) throw Error("This file is not a supported MusicNotes score.");
+    return doc;
+  }
+  function load(item) {
+    const d = validate(clone(item.doc));
+    if (
+      dirty() &&
+      !confirm("Discard unsaved changes to " + display(current) + "?")
+    )
+      return;
+    stopAll();
+    ({ staffs, events, beamSize, staffGap, inputSig, inputMode, dotCycle } = d);
+    for (const k of Object.keys(synth)) synth[k] = d.synth[k];
+    wave.value = synth.wave;
+    document.querySelectorAll(".synthbar").forEach((b) => b.repaint());
+    nextId = Math.max(...staffs.map((s) => s.id)) + 1;
+    instrumentNext = Math.max(...staffs.map((s) => s.instrument)) + 1;
+    active = 0;
+    pos = staffs[0].notes.length;
+    mode = "insert";
+    keyMode = false;
+    tuplet = 0;
+    tb.textContent = "/";
+    range = null;
+    eventSel = null;
+    duration = 4;
+    dots = 0;
+    current = {
+      lastExport: item.lastExport,
+      exportName: item.exportName,
+      id: item.id,
+      name: item.name,
+      path: item.path,
+      handle: item.handle,
+    };
+    baseline = JSON.stringify(snapshot());
+    closeAll();
+    show();
+    refreshSigs();
+    rhythms(false);
+    update(true);
+    changed();
+  }
+  const newScore = () => load({ doc: blank });
+  function field(labelText, value) {
+    const label = elem("label", labelText, "field"),
+      input = elem("input");
+    input.type = "text";
+    input.value = value;
+    input.maxLength = 100;
+    input.autocomplete = "off";
+    label.append(input);
+    return { label, input };
+  }
+  function clean(input) {
+    const name = input.value
+      .trim()
+      .replace(/\.(musicnotes|mid|musicxml|wav)$/i, "")
+      .trim();
+    if (!name || /[\\/:*?"<>|\x00-\x1F]/.test(name) || /^\.+$/.test(name))
+      throw Error("Enter a valid file name without slashes.");
+    return name;
+  }
+  function pathSwitch() {
+    const label = elem("label", null, "pathSwitch"),
+      box = elem("input");
+    box.type = "checkbox";
+    box.className = "pathPref";
+    box.checked = full;
+    label.append(box, " Show full file paths");
+    return label;
+  }
+  function setPathPreference(e) {
+    if (!e.target.matches(".pathPref")) return;
+    full = e.target.checked;
+    remember("musicPaths", full ? "1" : "0");
+    document.querySelectorAll(".pathPref").forEach((c) => (c.checked = full));
+    changed();
+    if (library.open) render();
+    if ($("fileLocation")) $("fileLocation").refresh();
+  }
+  document.addEventListener("change", setPathPreference);
+  document.querySelector(".pathPref").checked = full;
+  function naming(copy = false) {
+    const { input, label } = field(
+      "Score name",
+      current.name?.replace(/\.musicnotes$/i, "") || "Untitled",
+    );
+    const submit = action(
+      "Save score",
+      async () => {
+        const name = clean(input);
+        const doc = snapshot(),
+          id = (!copy && current.id) || newId();
+        await dbOperation((store) =>
+          store.put({ id, name, updated: Date.now(), doc }),
+        );
+        current = { id, name };
+        baseline = JSON.stringify(doc);
+        closeAll();
+        changed();
+        notify("Saved on this device");
+      },
+      "primary",
+    );
+    input.onkeydown = (e) => {
+      if (e.key === "Enter") submit.click();
+    };
+    openSheet("Save score", label, submit);
+    input.select();
+  }
+  async function save(as = false) {
+    if (
+      mobile ||
+      current.id ||
+      (!window.__TAURI__ && !window.showSaveFilePicker)
+    ) {
+      if (as || !current.id) return naming(as);
+      const doc = snapshot();
+      await dbOperation((store) =>
+        store.put({
+          id: current.id,
+          lastExport: current.lastExport,
+          exportName: current.exportName,
+          name: current.name,
+          updated: Date.now(),
+          doc,
+        }),
+      );
+      baseline = JSON.stringify(doc);
+      sheet.close();
+      changed();
+      notify("Saved on this device");
+      return;
+    }
+    const doc = snapshot(),
+      name =
+        (current.name || "Untitled").replace(/\.musicnotes$/i, "") +
+        ".musicnotes";
+    const result = await download7(
+      name,
+      JSON.stringify(doc),
+      scoreFormats.musicnotes[1],
+      {
+        picker: true,
+        path: as ? null : current.path,
+        handle: as ? null : current.handle,
+      },
+    );
+    if (!result) return;
+    current = result;
+    baseline = JSON.stringify(doc);
+    sheet.close();
+    changed();
+    notify("Saved · " + display(current));
+  }
+  async function openFile() {
+    const native = window.__TAURI__;
+    if (native) {
+      const path = await native.dialog.open({
+        multiple: false,
+        filters: [{ name: "MusicNotes", extensions: ["musicnotes"] }],
+      });
+      if (!path) return;
+      const data = await native.fs.readFile(path);
+      load({
+        name: path.startsWith("content:")
+          ? decodeURIComponent(leaf(path)).split("/").pop().split(":").pop()
+          : leaf(path),
+        path,
+        doc: JSON.parse(new TextDecoder().decode(data)),
+      });
+    } else if (window.showOpenFilePicker && !mobile) {
+      const [handle] = await window.showOpenFilePicker({ multiple: false });
+      const file = await handle.getFile();
+      load({ handle, name: file.name, doc: JSON.parse(await file.text()) });
+    } else $("fileInput").click();
+  }
+  $("fileInput").onchange = (e) =>
+    run(async () => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (file) load({ name: file.name, doc: JSON.parse(await file.text()) });
+    });
+  function exportDialog(item) {
+    const doc = item.doc || snapshot();
+    const { label, input } = field(
+      "File name",
+      (item.name || "Untitled").replace(/\.musicnotes$/i, ""),
+    );
+    const formats = elem("div", null, "formatGrid");
+    const details = elem("small", null, "formatInfo");
+    const location = elem("div", null, "location");
+    location.id = "fileLocation";
+    let ext = "mid",
+      prepared = null;
+    location.refresh = () => {
+      const path = item.lastExport || item.path;
+      location.textContent = path
+        ? "Last location · " +
+          display({ path, name: item.exportName || leaf(path) })
+        : "Choose a folder in the system file picker. Some devices only share the file name.";
+    };
+    location.refresh();
+    const submit = action(
+      "Choose location…",
+      async () => {
+        if (busy) return;
+        const name = clean(input) + "." + ext;
+        busy = true;
+        submit.disabled = true;
+        try {
+          let data;
+          if (ext === "wav") {
+            submit.textContent = "Rendering audio…";
+            data = prepared || (await renderWav(doc));
+            if (
+              !prepared &&
+              !window.__TAURI__ &&
+              !window.AndroidSave &&
+              !window.webkit?.messageHandlers?.saveScore &&
+              (window.showSaveFilePicker || navigator.share)
+            ) {
+              prepared = data;
+              details.textContent = "Audio ready. Choose where to save it.";
+              return;
+            }
+          } else if (ext === "mid") data = encodeMidi(doc.staffs, doc.synth);
+          else if (ext === "musicxml") data = encodeXML(doc.staffs, doc.events);
+          else data = JSON.stringify(doc);
+          const result = await download7(name, data, scoreFormats[ext][1], {
+            picker: true,
+          });
+          if (!result) return;
+          if (result.path || result.message === "Saved") {
+            if (item.id && current.id === item.id) {
+              current.lastExport = result.path;
+              current.exportName = result.name;
+            }
+            item.lastExport = result.path;
+            item.exportName = result.name;
+            if (item.id) {
+              const record = await dbOperation((store) => store.get(item.id));
+              if (record)
+                await dbOperation((store) =>
+                  store.put({
+                    ...record,
+                    lastExport: result.path,
+                    exportName: result.name,
+                  }),
+                );
+            }
+          }
+          sheet.close();
+          if (library.open) render();
+          notify(result.message + " · " + display(result));
+        } finally {
+          busy = false;
+          submit.disabled = false;
+          submit.textContent = "Choose location…";
+        }
+      },
+      "primary",
+    );
+    function chooseFormat(k) {
+      if (busy) return;
+      ext = k;
+      prepared = null;
+      for (const b of formats.children)
+        b.setAttribute("aria-pressed", b.dataset.ext === k);
+      details.textContent = scoreFormats[k][0].split(" · ")[1] + " · ." + k;
+    }
+    for (const k of ["mid", "wav", "musicxml", "musicnotes"]) {
+      const b = action(scoreFormats[k][0].split(" ·")[0], () =>
+        chooseFormat(k),
+      );
+      b.dataset.ext = k;
+      formats.append(b);
+    }
+    chooseFormat("mid");
+    openSheet(
+      "Export score",
+      label,
+      formats,
+      details,
+      pathSwitch(),
+      location,
+      submit,
+    );
+  }
+  function menuFor(item) {
+    if (item) {
+      openSheet(
+        item.name,
+        action("Open", () => load(item)),
+        action("Export…", () => exportDialog(item), "primary"),
+        action("Select", () => {
+          sheet.close();
+          selecting = true;
+          selected.add(item.id);
+          render();
+        }),
+      );
+    } else {
+      openSheet(
+        "Score options",
+        action("New score", newScore),
+        action("Open file…", openFile),
+        action("Save as…", () => save(true)),
+        action("Export…", () => exportDialog(current), "primary"),
+        pathSwitch(),
+      );
+    }
+  }
+  function endSelection() {
+    selected.clear();
+    selecting = false;
+    render();
+  }
+  function toggleRecord(item) {
+    if (selected.has(item.id)) selected.delete(item.id);
+    else selected.add(item.id);
+    render();
+  }
+  function render() {
+    $("libraryActions").hidden = selecting;
+    $("selectionActions").hidden = !selecting;
+    $("selectedCount").textContent = selected.size + " selected";
+    $("deleteScores").disabled = !selected.size;
+    const list = $("scoreList");
+    list.textContent = "";
+    if (!records.length)
+      list.append(
+        elem(
+          "p",
+          "No saved scores yet. Tap Save in the editor to keep a score on this device.",
+          "emptyScores",
+        ),
+      );
+    for (const item of records) {
+      const row = elem("div", null, "scoreRow");
+      let holdTimer,
+        held = false,
+        start;
+      const main = action(
+        "",
+        () => {
+          if (held) {
+            held = false;
+            return;
+          }
+          if (selecting) toggleRecord(item);
+          else load(item);
+        },
+        "record",
+      );
+      main.append(
+        elem("strong", item.name),
+        elem(
+          "small",
+          new Date(item.updated).toLocaleString() +
+            " · " +
+            item.doc.staffs.reduce((n, s) => n + s.notes.length, 0) +
+            " notes",
+        ),
+      );
+      if (item.exportName)
+        main.append(
+          elem(
+            "small",
+            display({ path: item.lastExport, name: item.exportName }),
+          ),
+        );
+      if (selecting) main.setAttribute("aria-pressed", selected.has(item.id));
+      main.onpointerdown = (e) => {
+        if (e.button !== 0) return;
+        held = false;
+        start = [e.clientX, e.clientY];
+        holdTimer = setTimeout(() => {
+          held = true;
+          selecting = true;
+          selected.add(item.id);
+          render();
+        }, 500);
+      };
+      main.onpointermove = (e) => {
+        if (start && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 9)
+          clearTimeout(holdTimer);
+      };
+      main.onpointerup =
+        main.onpointercancel =
+        main.onpointerleave =
+          () => clearTimeout(holdTimer);
+      main.oncontextmenu = (e) => e.preventDefault();
+      row.append(main);
+      if (!selecting) {
+        const more = action("•••", () => menuFor(item), "recordMenu");
+        more.setAttribute("aria-label", "Options for " + item.name);
+        row.append(more);
+      }
+      list.append(row);
+    }
+  }
+  async function browse() {
+    records = (await dbOperation((store) => store.getAll())).sort(
+      (a, b) => b.updated - a.updated,
+    );
+    endSelection();
+    modal(library);
+  }
+  $("scores").onclick = () => run(browse);
+  $("exitLibrary").onclick = () => library.close();
+  $("selectScores").onclick = () => {
+    selecting = true;
+    render();
+  };
+  $("cancelSelect").onclick = endSelection;
+  $("deleteScores").onclick = () =>
+    openSheet(
+      "Delete " + selected.size + " saved score(s)?",
+      elem(
+        "p",
+        "This removes local copies only. Exported files stay on your device.",
+      ),
+      action(
+        "Delete",
+        async () => {
+          await dbOperation((store) => {
+            for (const id of selected) store.delete(id);
+          });
+          if (selected.has(current.id)) {
+            current.id = null;
+            baseline = "";
+            changed();
+          }
+          sheet.close();
+          await browse();
+        },
+        "danger",
+      ),
+    );
+  $("newScore").onclick = $("libraryNew").onclick = newScore;
+  $("openScore").onclick = $("libraryOpen").onclick = () => run(openFile);
+  $("saveScore").onclick = () => run(() => save());
+  $("moreScore").onclick = () => menuFor();
+  $("closeSheet").onclick = () => {
+    if (!busy) sheet.close();
+  };
+  sheet.oncancel = (e) => {
+    if (busy) e.preventDefault();
+  };
+  library.oncancel = (e) => {
+    if (selecting) {
+      e.preventDefault();
+      endSelection();
+    }
+  };
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (!(e.ctrlKey || e.metaKey) || sheet.open || library.open) return;
+      const key = e.key.toLowerCase();
+      if (!["s", "o", "n"].includes(key)) return;
+      e.preventDefault();
+      if (!e.repeat)
+        run(() =>
+          key === "s"
+            ? save(e.shiftKey)
+            : key === "o"
+              ? openFile()
+              : newScore(),
+        );
+    },
+    true,
+  );
+  $("synth").addEventListener("change", changed);
+  $("synth").addEventListener("pointerup", changed);
+  window.addEventListener("beforeunload", (e) => {
+    if (dirty()) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+  changed();
+  return { changed, exportCurrent: () => exportDialog(current) };
+})();
+// Drag across the keys to pan. Drag a grip to rearrange whole keyboard sections.
+if (!isPhonePlatform()) {
+  const keyboard = $("kb");
+  const rows = Array.from(keyboard.querySelectorAll(":scope > .row"));
+  let order = [];
+  try {
+    order = JSON.parse(localStorage.getItem("musicRowOrder") || "[]");
+  } catch {}
+  if (
+    Array.isArray(order) &&
+    order.length === rows.length &&
+    rows.every((row) => order.includes(row.id))
+  )
+    for (const id of order) keyboard.append($(id));
+  for (const row of rows) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "keyboardBand";
+    row.before(wrapper);
+    const grip = document.createElement("button");
+    grip.className = "rowGrip";
+    grip.textContent = "⠿";
+    grip.title = "Drag to move " + row.id + " row, or use Alt + Up / Down";
+    grip.setAttribute("aria-label", grip.title);
+    wrapper.append(grip, row);
+    function move(before) {
+      if (before === wrapper || before === wrapper.nextElementSibling) return;
+      keyboard.insertBefore(wrapper, before);
+      try {
+        localStorage.setItem(
+          "musicRowOrder",
+          JSON.stringify(
+            Array.from(keyboard.querySelectorAll(".row"), (r) => r.id),
+          ),
+        );
+      } catch {}
+      gridWidth();
+    }
+    grip.onkeydown = (e) => {
+      if (!e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+      e.stopPropagation();
+      e.preventDefault();
+      if (e.key === "ArrowUp" && wrapper.previousElementSibling)
+        move(wrapper.previousElementSibling);
+      if (e.key === "ArrowDown" && wrapper.nextElementSibling)
+        move(wrapper.nextElementSibling.nextElementSibling);
+      grip.focus();
+    };
+    grip.onpointerdown = (e) => {
+      if (e.button !== 0) return;
+      grip.setPointerCapture(e.pointerId);
+      wrapper.classList.add("moving");
+    };
+    grip.onpointermove = (e) => {
+      if (!grip.hasPointerCapture(e.pointerId)) return;
+      for (const w of keyboard.querySelectorAll(".keyboardBand")) {
+        const box = w.getBoundingClientRect();
+        w.classList.toggle(
+          "dropAbove",
+          w !== wrapper && e.clientY >= box.top && e.clientY < box.bottom,
+        );
+      }
+    };
+    grip.onpointerup = (e) => {
+      if (!grip.hasPointerCapture(e.pointerId)) return;
+      grip.releasePointerCapture(e.pointerId);
+      const target = Array.from(
+        keyboard.querySelectorAll(".keyboardBand"),
+      ).find((w) => {
+        const box = w.getBoundingClientRect();
+        return e.clientY < box.top + box.height / 2;
+      });
+      move(target || null);
+      cleanup();
+    };
+    function cleanup() {
+      wrapper.classList.remove("moving");
+      keyboard
+        .querySelectorAll(".dropAbove")
+        .forEach((w) => w.classList.remove("dropAbove"));
+    }
+    grip.onlostpointercapture = grip.onpointercancel = cleanup;
+    let start,
+      dragged = false;
+    row.addEventListener(
+      "pointerdown",
+      (e) => {
+        if (e.pointerType !== "mouse" || e.button !== 0) return;
+        dragged = false;
+        start = {
+          x: e.clientX,
+          y: e.clientY,
+          left: row.scrollLeft,
+          top: row.scrollTop,
+          id: e.pointerId,
+        };
+      },
+      true,
+    );
+    row.addEventListener("pointermove", (e) => {
+      if (!start || !(e.buttons & 1) || e.pointerId !== start.id) return;
+      const dx = start.x - e.clientX,
+        dy = start.y - e.clientY;
+      if (!dragged && Math.hypot(dx, dy) < 6) return;
+      if (!dragged) {
+        dragged = true;
+        clearTimeout(hold);
+        row.setPointerCapture(e.pointerId);
+        row.classList.add("panning");
+      }
+      row.scrollLeft = start.left + dx;
+      row.scrollTop = start.top + dy;
+    });
+    function finish() {
+      start = null;
+      row.classList.remove("panning");
+    }
+    row.addEventListener("pointerup", finish);
+    row.addEventListener("pointercancel", finish);
+    row.addEventListener(
+      "click",
+      (e) => {
+        if (dragged && e.detail) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          dragged = false;
+        }
+      },
+      true,
+    );
+  }
+  gridWidth();
+}
+</script>
+  </body>
+</html>
