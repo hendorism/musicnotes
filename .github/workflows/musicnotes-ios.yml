@@ -26,7 +26,7 @@ jobs:
           cd "$RUNNER_TEMP/MusicNotes/Build/Products/Release-iphoneos"
           test -f MusicNotes.app/index.html
           grep -q 'Saved scores' MusicNotes.app/index.html
-          lipo -verify_arch arm64 MusicNotes.app/MusicNotes
+          lipo MusicNotes.app/MusicNotes -verify_arch arm64
           plutil -p MusicNotes.app/Info.plist
           mkdir Payload
           cp -R MusicNotes.app Payload/
