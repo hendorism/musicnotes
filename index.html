@@ -836,7 +836,7 @@ tr:hover {
             <input type="email" name="email">
           </label><br>
           <label>
-            Tell us about yourself, and we will get back to you as soon as possible:<br>
+            <span id="message-prompt">Tell us about yourself, and we will get back to you as soon as possible:</span><br>
             <textarea name="message"></textarea><br>
           </label>
           <!-- your other form fields go here -->
@@ -956,6 +956,30 @@ tr:hover {
         const contactForm = document.querySelector('form#contact-form');
         contactForm.style.color = '';
         contactForm.style.textShadow = 'none';
+
+        if (new URLSearchParams(window.location.search).get('inquiry') === 'commission') {
+            const message = contactForm.elements.namedItem('message');
+            document.getElementById('message-prompt').textContent =
+                'Tell us about your commission. Edit or delete any prompts and skip anything you’re unsure about.';
+            message.rows = 16;
+            message.style.font = '16px/1.45 system-ui, sans-serif';
+            if (!message.value) {
+                message.value = [
+                    'Hi Aaron, I’d like to commission some music!',
+                    '',
+                    'My name and group: ',
+                    'Original piece or arrangement (which song?): ',
+                    'Occasion and performance date: ',
+                    'Voice parts, instruments and group size: ',
+                    'Skill level and rehearsal time: ',
+                    'Style, mood or examples I like: ',
+                    'Approximate length: ',
+                    'When we need the music: ',
+                    'Budget range (optional): ',
+                    'Other details or questions: '
+                ].join('\n');
+            }
+        }
 
 
 
