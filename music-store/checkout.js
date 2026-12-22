@@ -41,12 +41,25 @@
     const instructions = $("payment-instructions");
     instructions.replaceChildren();
     const unavailable = [];
+    const shared = config.licenseCheckout;
     function showInstructions(text) {
       instructions.textContent = text;
       instructions.hidden = false;
     }
     instructions.hidden = true;
-    for (const [label, url] of [["Credit card", hosted.card], ["PayPal", hosted.paypal], ["Venmo", config.venmo]]) {
+    if (shared?.startsWith("https://www.paypal.com/") || shared?.startsWith("https://paypal.com/")) {
+      const checkout = link("PayPal or card", shared, "payment-link");
+      checkout.target = "_blank";
+      checkout.rel = "noopener noreferrer";
+      grid.append(checkout);
+      const guide = make("p","At PayPal, enter “" + piece.title + "” and choose " + license.label + " (" + total + "). Card and Venmo availability depends on your device and account.");
+      guide.className = "small";
+      guide.style.gridColumn = "1 / -1";
+      grid.append(guide);
+    }
+    const methods = grid.children.length ? [] : [["Credit card",hosted.card],["PayPal",hosted.paypal]];
+    methods.push(["Venmo",config.venmo]);
+    for (const [label, url] of methods) {
       if (!url || !url.startsWith("https://")) { unavailable.push(label); continue; }
       const pay = link(label, url, "payment-link");
       pay.target = "_blank";
