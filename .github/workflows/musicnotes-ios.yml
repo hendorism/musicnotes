@@ -1,4 +1,4 @@
-name: MusicNotes iOS build
+name: MusicNotes iOS device build
 on:
   push:
     branches: [codex/musicnotes-ios-build]
@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   compile:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
