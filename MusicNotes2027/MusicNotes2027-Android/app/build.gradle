@@ -1,0 +1,14 @@
+apply plugin: 'com.android.application'
+archivesBaseName = 'MusicNotes2027'
+android {
+    namespace 'com.musicnotes2027.keyboard'
+    compileSdk 33
+    defaultConfig {
+        applicationId 'com.musicnotes2027.keyboard'
+        minSdk 26
+        targetSdk 36
+        versionCode 2
+        versionName '2027.10'
+    }
+}
+repositories { google(); mavenCentral() }
