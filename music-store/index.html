@@ -30,71 +30,52 @@
     .meta-card strong { display:block; color:var(--ink); margin-bottom:5px; }
     .media-frame { width:100%; aspect-ratio:16/9; border:1px solid rgba(116,214,232,.34); background:#000; }
     .sample-frame { width:100%; height:520px; border:1px solid rgba(116,214,232,.34); background:#111; }
-    
+
     header,main { width:min(1180px, calc(100% - 32px)); margin:0 auto; }
     header { padding:42px 0 22px; }
     .lede { max-width:760px; font-size:1.05rem; }
     .store-shell { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:22px; align-items:start; padding-bottom:64px; }
     .commission-panel { margin:0 auto 22px; padding:24px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px; align-items:center; }
-    .commission-panel h2 { margin:0 0 8px; }
-    .commission-panel p { margin:0; }
-    .commission-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
-    .commission-list span { border:1px solid rgba(116,214,232,.26); background:rgba(255,255,255,.035); padding:7px 9px; color:var(--muted); }
     .catalog { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
-    .composition-card { display:grid; gap:12px; min-height:360px; padding:0; overflow:hidden; }
-    .card-cover { min-height:170px; }
-    .card-body { display:grid; gap:10px; padding:0 18px 18px; }
     .composition-card h2 { margin:0; color:var(--ink); font-size:1rem; line-height:1.35; }
     .meta { color:var(--muted); font-size:.86rem; line-height:1.45; }
     .price { color:var(--acid); font-size:1.15rem; }
-    .card-actions { display:flex; flex-wrap:wrap; gap:8px; align-self:end; }
     .checkout { position:sticky; top:18px; padding:20px; }
     .license-options,.payment-grid { display:grid; gap:9px; margin-top:14px; }
     .license-button { width:100%; text-align:left; line-height:1.35; }
     .license-button.active { border-color:var(--acid); color:var(--acid); background:rgba(216,240,120,.08); }
     .payment-link { display:block; border:1px solid rgba(71,215,232,.38); background:rgba(255,255,255,.035); padding:11px 12px; color:var(--ink); }
-    .payment-link.disabled { color:#7d8497; border-color:rgba(125,132,151,.28); cursor:not-allowed; }
     .memo-box { margin-top:18px; padding:12px; border:1px solid rgba(204,74,172,.36); color:var(--muted); line-height:1.5; background:rgba(0,0,0,.18); }
     .small { color:var(--muted); font-family:'Baloo 2', system-ui, sans-serif; font-size:.82rem; }
     @media (max-width:860px) { .store-shell,.commission-panel { grid-template-columns:1fr; } .checkout { position:static; } }
   </style>
+  <link rel="stylesheet" href="store.css">
 </head>
-<body data-composition-title="Selected composition">
+<body class="catalog-page">
   <header>
     <a class="back-link" href="../index.html">Back to Everett Music Dojo</a>
-    <h1>Music Store</h1>
-    <p class="lede">Original compositions and teaching pieces by Aaron Dull. Each score has its own page with cover art, video, audio, sample pages, difficulty, instrumentation, duration, and licensing.</p>
+    <h1>Compositions</h1>
+    <p class="lede">Original scores by Aaron Dull. Open a title for recordings and details, or choose a PDF to preview the music.</p>
   </header>
   <section class="panel commission-panel">
-    <div>
-      <div class="eyebrow">Composer for hire</div>
-      <h2>Need music written exactly for your choir or group?</h2>
-      <p>If the catalog is close but not quite what you need, commission a custom piece or arrangement built around your singers, instruments, occasion, difficulty level, rehearsal time, and local community.</p>
-      <div class="commission-list">
-        <span>Choir anthems</span>
-        <span>Church services</span>
-        <span>School ensembles</span>
-        <span>Recital features</span>
-        <span>Custom arrangements</span>
-      </div>
-    </div>
+    <div><strong>Need a custom piece?</strong> Request music for your ensemble or occasion.</div>
     <a class="button buy-button" href="../index.html?inquiry=commission#contact-form">Ask about a commission</a>
   </section>
   <main class="store-shell">
     <section class="catalog" id="catalog" aria-label="Composition catalog"></section>
-    <aside class="panel checkout" aria-label="Checkout">
-      <h2>Checkout</h2>
-      <div class="selected-title" id="selected-title">Select a composition to begin.</div>
-      <div class="price" id="selected-price">Solo copy: $4</div>
+    <aside class="panel checkout" aria-label="Checkout" tabindex="-1">
+      <h2>Choose a license</h2>
+      <div class="order-total" aria-live="polite"><span id="selected-title"></span><span id="selected-price"></span></div>
       <div class="license-options" id="license-options" aria-label="License options"></div>
-      <div class="payment-grid">
-        <a class="payment-link disabled" id="card-link" href="#">Credit card</a>
-        <a class="payment-link" id="venmo-link" href="#" target="_blank" rel="noopener">Venmo</a>
-        <a class="payment-link disabled" id="paypal-link" href="#">PayPal</a>
-        <a class="payment-link disabled" id="zelle-link" href="#">Zelle</a>
+      <div class="memo-box">
+        <div class="memo-line"><strong>Payment memo</strong><button type="button" id="copy-memo">Copy memo</button></div>
+        <div id="payment-memo"></div>
       </div>
-      <div class="memo-box"><strong>Payment memo:</strong><div id="payment-memo">Select a piece first.</div></div>
-      <div class="memo-box"><strong>Setup note:</strong> Credit card, PayPal, and Zelle need your real Stripe/Square, PayPal, and Zelle recipient details before these buttons can process payment. Venmo is wired to your existing Venmo code link.</div>
+      <div id="payments"></div>
+      <p id="manual-note"></p>
+      <p id="payment-instructions" role="status" hidden></p>
+      <a id="request-payment" hidden></a>
+      <a class="button return-catalog" href="#catalog">Back to scores</a>
     </aside>
   </main>
   <script>
@@ -520,116 +501,9 @@
             "mood": "strange little stage world"
       }
 ];
-    
-    const licenses = [
-      {
-            "id": "solo",
-            "label": "Solo copy",
-            "detail": "Personal use by one musician",
-            "price": 4
-      },
-      {
-            "id": "choir",
-            "label": "Choir/group license",
-            "detail": "Up to 20 singers",
-            "price": 40
-      },
-      {
-            "id": "unlimited",
-            "label": "Unlimited church/group license",
-            "detail": "Unlimited use within one church or group",
-            "price": 95
-      }
-];
-    const paymentConfig = {
-      cardUrl: "",
-      venmoUrl: "https://venmo.com/code?user_id=2177255539212288660&created=1743794426",
-      paypalUrl: "",
-      zelleRecipient: ""
-    };
-    let selectedLicense = licenses[0];
-    const selectedPrice = document.getElementById("selected-price");
-    const paymentMemo = document.getElementById("payment-memo");
-    const licenseOptions = document.getElementById("license-options");
-    const cardLink = document.getElementById("card-link");
-    const venmoLink = document.getElementById("venmo-link");
-    const paypalLink = document.getElementById("paypal-link");
-    const zelleLink = document.getElementById("zelle-link");
-    const compositionTitle = document.body.dataset.compositionTitle || "Selected composition";
 
-    function memoFor(license) { return `Music Store - ${compositionTitle} - ${license.label} - $${license.price}`; }
-    function configureLink(el, url, label, missingMessage) {
-      el.textContent = label;
-      if (!url) {
-        el.href = "#";
-        el.classList.add("disabled");
-        el.onclick = (event) => { event.preventDefault(); alert(missingMessage); };
-        return;
-      }
-      el.href = url;
-      el.classList.remove("disabled");
-      el.onclick = null;
-    }
-    function renderLicenseOptions() {
-      licenseOptions.innerHTML = "";
-      licenses.forEach((license) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = `license-button${license.id === selectedLicense.id ? " active" : ""}`;
-        button.innerHTML = `${license.label}: $${license.price}<br><span class="small">${license.detail}</span>`;
-        button.addEventListener("click", () => { selectedLicense = license; updateCheckout(); });
-        licenseOptions.appendChild(button);
-      });
-    }
-    function updateCheckout() {
-      selectedPrice.textContent = `${selectedLicense.label}: $${selectedLicense.price}`;
-      paymentMemo.textContent = memoFor(selectedLicense);
-      renderLicenseOptions();
-      configureLink(cardLink, paymentConfig.cardUrl, "Credit card", "Add a Stripe, Square, or PayPal card checkout link in paymentConfig.cardUrl.");
-      configureLink(venmoLink, paymentConfig.venmoUrl, "Venmo", "Add your Venmo link in paymentConfig.venmoUrl.");
-      configureLink(paypalLink, paymentConfig.paypalUrl, "PayPal", "Add your PayPal payment link in paymentConfig.paypalUrl.");
-      configureLink(zelleLink, paymentConfig.zelleRecipient ? "#" : "", "Zelle", "Add your Zelle recipient email or phone in paymentConfig.zelleRecipient.");
-      zelleLink.onclick = (event) => {
-        event.preventDefault();
-        if (!paymentConfig.zelleRecipient) { alert("Add your Zelle recipient email or phone in paymentConfig.zelleRecipient."); return; }
-        alert(`Send $${selectedLicense.price} by Zelle to ${paymentConfig.zelleRecipient}. Memo: ${memoFor(selectedLicense)}`);
-      };
-    }
-    updateCheckout();
-    const catalog = document.getElementById("catalog");
-    const selectedTitle = document.getElementById("selected-title");
-    let selectedComposition = compositions[0];
-
-    function chooseComposition(composition) {
-      selectedComposition = composition;
-      document.body.dataset.compositionTitle = composition.title;
-      selectedTitle.textContent = composition.title;
-      updateCheckout();
-    }
-
-    compositions.forEach((composition) => {
-      const card = document.createElement("article");
-      card.className = "panel composition-card";
-      card.innerHTML = `
-        <div class="cover-art card-cover" style="--cover-a:${composition.hueA};--cover-b:${composition.hueB};--cover-c:${composition.hueC};"><div class="cover-title">${composition.title}</div></div>
-        <div class="card-body">
-          <h2>${composition.title}</h2>
-          <div class="meta">${composition.instrumentation} / ${composition.difficulty} / ${composition.duration}</div>
-          <div class="price">From $4</div>
-          <div class="card-actions">
-            <button class="buy-button" type="button">Select</button>
-            <a class="button" href="${composition.localDetailPath}">Experience page</a>
-            <a class="button" href="${composition.url}" target="_blank" rel="noopener">Sample PDF</a>
-          </div>
-        </div>
-      `;
-      card.querySelector("button").addEventListener("click", () => {
-        chooseComposition(composition);
-        document.querySelector(".checkout").scrollIntoView({ behavior: "smooth", block: "nearest" });
-      });
-      catalog.appendChild(card);
-    });
-    chooseComposition(compositions[0]);
   </script>
+  <script src="payments.js"></script>
+  <script src="checkout.js"></script>
 </body>
 </html>

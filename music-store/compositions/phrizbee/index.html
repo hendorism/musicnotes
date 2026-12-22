@@ -30,7 +30,7 @@
     .meta-card strong { display:block; color:var(--ink); margin-bottom:5px; }
     .media-frame { width:100%; aspect-ratio:16/9; border:1px solid rgba(116,214,232,.34); background:#000; }
     .sample-frame { width:100%; height:520px; border:1px solid rgba(116,214,232,.34); background:#111; }
-    
+
     main { width:min(1180px, calc(100% - 32px)); margin:0 auto; padding:42px 0 72px; }
     .hero { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr); gap:24px; align-items:stretch; margin-bottom:24px; }
     .intro { padding:26px; display:flex; flex-direction:column; justify-content:space-between; }
@@ -43,15 +43,15 @@
     .license-button { width:100%; text-align:left; line-height:1.35; }
     .license-button.active { border-color:var(--acid); color:var(--acid); background:rgba(216,240,120,.08); }
     .payment-link { display:block; border:1px solid rgba(71,215,232,.38); background:rgba(255,255,255,.035); padding:11px 12px; color:var(--ink); }
-    .payment-link.disabled { color:#7d8497; border-color:rgba(125,132,151,.28); cursor:not-allowed; }
     .memo-box { margin-top:18px; padding:12px; border:1px solid rgba(204,74,172,.36); color:var(--muted); line-height:1.5; background:rgba(0,0,0,.18); }
     .small { color:var(--muted); font-family:'Baloo 2', system-ui, sans-serif; font-size:.82rem; }
     .sample-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
     .audio-player { width:100%; height:126px; border:1px solid rgba(116,214,232,.34); background:#090816; }
     @media (max-width:900px) { .hero,.store-grid { grid-template-columns:1fr; } .checkout { position:static; } }
   </style>
+  <link rel="stylesheet" href="../../store.css">
 </head>
-<body data-composition-title="Phrizbee">
+<body data-slug="phrizbee" data-composition-title="Phrizbee">
   <main>
     <a class="back-link" href="../../">Back to Music Store</a>
     <section class="hero">
@@ -93,97 +93,26 @@
         </section>
       </div>
 
-      <aside class="panel checkout" aria-label="Checkout">
-        <h2>License</h2>
-        <div class="price" id="selected-price">Solo copy: $4</div>
-        <div class="license-options" id="license-options" aria-label="License options"></div>
-        <div class="payment-grid">
-          <a class="payment-link disabled" id="card-link" href="#">Credit card</a>
-          <a class="payment-link" id="venmo-link" href="#" target="_blank" rel="noopener">Venmo</a>
-          <a class="payment-link disabled" id="paypal-link" href="#">PayPal</a>
-          <a class="payment-link disabled" id="zelle-link" href="#">Zelle</a>
-        </div>
-        <div class="memo-box"><strong>Payment memo:</strong><div id="payment-memo">Select a license.</div></div>
-        <div class="memo-box"><strong>Commission a related piece:</strong> Want something like this, but written for your choir, church, school group, instrumentation, deadline, or difficulty level? <a href="../../../index.html#contact-form">Ask about a custom commission</a>.</div>
-        <div class="memo-box"><strong>Download:</strong> After payment confirmation, use the score link below or request delivery by email.<br><br><a href="https://everettmusicdojo.com/wp-content/uploads/2022/04/Phrizbee-draft-4-3-2017.pdf" target="_blank" rel="noopener">Open PDF score</a></div>
-      </aside>
+      <aside class="panel checkout" aria-label="Checkout" tabindex="-1">
+      <h2>Choose a license</h2>
+      <div class="order-total" aria-live="polite"><span id="selected-title"></span><span id="selected-price"></span></div>
+      <div class="license-options" id="license-options" aria-label="License options"></div>
+      <div class="memo-box">
+        <div class="memo-line"><strong>Payment memo</strong><button type="button" id="copy-memo">Copy memo</button></div>
+        <div id="payment-memo"></div>
+      </div>
+      <div id="payments"></div>
+      <p id="manual-note"></p>
+      <p id="payment-instructions" role="status" hidden></p>
+      <a id="request-payment" hidden></a>
+      <div class="memo-box"><strong>Commission a related piece:</strong> Want something like this, but written for your choir, church, school group, instrumentation, deadline, or difficulty level? <a href="../../../index.html?inquiry=commission#contact-form">Ask about a custom commission</a>.</div>
+        <div class="memo-box"><strong>Download:</strong> Score previews are public. Purchase the license for your intended use.<br><br><a href="https://everettmusicdojo.com/wp-content/uploads/2022/04/Phrizbee-draft-4-3-2017.pdf" target="_blank" rel="noopener">Open PDF score</a></div>
+
+    </aside>
     </section>
   </main>
-  <script>
-    const licenses = [
-      {
-            "id": "solo",
-            "label": "Solo copy",
-            "detail": "Personal use by one musician",
-            "price": 4
-      },
-      {
-            "id": "choir",
-            "label": "Choir/group license",
-            "detail": "Up to 20 singers",
-            "price": 40
-      },
-      {
-            "id": "unlimited",
-            "label": "Unlimited church/group license",
-            "detail": "Unlimited use within one church or group",
-            "price": 95
-      }
-];
-    const paymentConfig = {
-      cardUrl: "",
-      venmoUrl: "https://venmo.com/code?user_id=2177255539212288660&created=1743794426",
-      paypalUrl: "",
-      zelleRecipient: ""
-    };
-    let selectedLicense = licenses[0];
-    const selectedPrice = document.getElementById("selected-price");
-    const paymentMemo = document.getElementById("payment-memo");
-    const licenseOptions = document.getElementById("license-options");
-    const cardLink = document.getElementById("card-link");
-    const venmoLink = document.getElementById("venmo-link");
-    const paypalLink = document.getElementById("paypal-link");
-    const zelleLink = document.getElementById("zelle-link");
-    const compositionTitle = document.body.dataset.compositionTitle || "Selected composition";
 
-    function memoFor(license) { return `Music Store - ${compositionTitle} - ${license.label} - $${license.price}`; }
-    function configureLink(el, url, label, missingMessage) {
-      el.textContent = label;
-      if (!url) {
-        el.href = "#";
-        el.classList.add("disabled");
-        el.onclick = (event) => { event.preventDefault(); alert(missingMessage); };
-        return;
-      }
-      el.href = url;
-      el.classList.remove("disabled");
-      el.onclick = null;
-    }
-    function renderLicenseOptions() {
-      licenseOptions.innerHTML = "";
-      licenses.forEach((license) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = `license-button${license.id === selectedLicense.id ? " active" : ""}`;
-        button.innerHTML = `${license.label}: $${license.price}<br><span class="small">${license.detail}</span>`;
-        button.addEventListener("click", () => { selectedLicense = license; updateCheckout(); });
-        licenseOptions.appendChild(button);
-      });
-    }
-    function updateCheckout() {
-      selectedPrice.textContent = `${selectedLicense.label}: $${selectedLicense.price}`;
-      paymentMemo.textContent = memoFor(selectedLicense);
-      renderLicenseOptions();
-      configureLink(cardLink, paymentConfig.cardUrl, "Credit card", "Add a Stripe, Square, or PayPal card checkout link in paymentConfig.cardUrl.");
-      configureLink(venmoLink, paymentConfig.venmoUrl, "Venmo", "Add your Venmo link in paymentConfig.venmoUrl.");
-      configureLink(paypalLink, paymentConfig.paypalUrl, "PayPal", "Add your PayPal payment link in paymentConfig.paypalUrl.");
-      configureLink(zelleLink, paymentConfig.zelleRecipient ? "#" : "", "Zelle", "Add your Zelle recipient email or phone in paymentConfig.zelleRecipient.");
-      zelleLink.onclick = (event) => {
-        event.preventDefault();
-        if (!paymentConfig.zelleRecipient) { alert("Add your Zelle recipient email or phone in paymentConfig.zelleRecipient."); return; }
-        alert(`Send $${selectedLicense.price} by Zelle to ${paymentConfig.zelleRecipient}. Memo: ${memoFor(selectedLicense)}`);
-      };
-    }
-    updateCheckout();</script>
+  <script src="../../payments.js"></script>
+  <script src="../../checkout.js"></script>
 </body>
 </html>

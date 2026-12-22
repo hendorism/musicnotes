@@ -76,7 +76,7 @@ p {
     margin: 0 auto 16px; /* Adds 16px space below the video */
     /* shrink to fit */
     max-width: 100%;
-    
+
 }
 
 img#background-img {
@@ -844,7 +844,7 @@ tr:hover {
         </form>
     </div>
     <!-- text-backdrop-div -->
-    
+
 <div class="text-backdrop-div bio-card">
 <div class="bio-section">
     <div class="social_div">
@@ -957,6 +957,18 @@ tr:hover {
         contactForm.style.color = '';
         contactForm.style.textShadow = 'none';
 
+        const inquiry = new URLSearchParams(window.location.search);
+        if (inquiry.get('inquiry') === 'score') {
+            const message = contactForm.elements.namedItem('message');
+            const title = (inquiry.get('score') || '').replace(/[\r\n]/g, ' ').slice(0, 120);
+            const licenses = new Map([['solo', 'solo copy'], ['choir', 'choir/group license'], ['unlimited', 'unlimited church/group license']]);
+            const license = licenses.get(inquiry.get('license'));
+            if (title && license && !message.value) {
+                document.getElementById('message-prompt').textContent = 'Which payment method would you like to use?';
+                message.rows = 6;
+                message.value = 'Hi Aaron, I’d like to purchase the ' + license + ' for “' + title + '”. Please send me payment instructions.\n\nMy preferred payment method: ';
+            }
+        }
         if (new URLSearchParams(window.location.search).get('inquiry') === 'commission') {
             const message = contactForm.elements.namedItem('message');
             document.getElementById('message-prompt').textContent =
